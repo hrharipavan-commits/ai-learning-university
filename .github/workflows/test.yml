@@ -1,0 +1,15 @@
+name: Test the course
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - name: Every model answer passes and every starter fails
+        run: python source/gen.py && git diff --exit-code course.json
+      - name: Labs
+        run: |
+          pip install -r labs/requirements.txt
+          for d in labs/lab0*; do (cd "$d" && LAB=solution python -m pytest -q) || exit 1; done

@@ -1,0 +1,449 @@
+S|1|F|Digital and Computer Science Foundations|2|-|Run your own development machine and explain how programs, networks and databases talk to each other.
+L|What a computer actually does|trace one click through CPU, RAM and storage *f1
+L|Files, folders, paths and the terminal|find, move and read any file without a mouse *f2
+L|What happens when you open a website|explain DNS, HTTP and status codes from a real request *f3
+L|Operating systems: processes, memory and permissions|find a stuck process and fix a permission error
+L|Networks: IP, ports, TCP and TLS|say which layer has failed when "the internet is down"
+L|Databases: why not just use files|design three linked tables on paper and in SQLite
+L|Git: commits, branches and merge conflicts|recover lost work and resolve a conflict calmly
+L|GitHub: pull requests, issues and open-source licences|contribute one documentation fix to a real repository
+L|Installing software and keeping projects separate|build a clean environment that someone else can repeat
+L|Basic security: passwords, keys, phishing and updates|keep a secret out of a repository and rotate a leaked one
+L|Virtual machines and containers|package a small program in Docker and run it elsewhere
+B|A stranger's project will not start. Find the four faults (path, permission, port, missing package) and write the setup guide it lacked.
+S|2|F|Mathematics, Logic and Computational Thinking|3|-|Read the mathematics inside an AI paper and compute it by hand on a small example.
+L|Percentages, ratios and averages that mislead|spot when an average hides the truth *f4
+L|Algebra: unknowns, equations and rearranging|turn a sentence into an equation and solve it
+L|Functions and graphs|read slope, curve and growth from a picture
+L|Logic, Boolean algebra and truth tables|simplify a messy rule without changing its meaning
+L|Sets, counting and discrete structures|count possibilities without listing them
+L|Probability: chance, conditions and Bayes' rule|explain why a 99% accurate test can still mislead
+L|Distributions, sampling and the central limit idea|simulate a poll and predict its error
+L|Hypothesis tests and confidence intervals|say what a p-value does and does not mean
+L|Vectors: direction, length and dot product|measure how alike two things are
+L|Matrices as machines that transform vectors|multiply matrices by hand and in code
+L|Eigenvectors, rank and SVD|compress an image and explain what was lost
+L|Derivatives: how fast is it changing?|find a slope by nudging, then by rule
+L|Gradients, the chain rule and optimisation|walk downhill in two dimensions
+L|Numerical methods and floating-point traps|show why 0.1 + 0.2 is not exactly 0.3
+L|Information theory: surprise, entropy, cross-entropy|compute the loss used to train language models
+L|Complex numbers and rotation|prepare for quantum gates
+B|Derive, code and check gradient descent for a two-variable model without any library.
+S|3|F|Programming and Software Engineering|3|1|Write, test, review and ship software that other people can maintain.
+L|Python: values, names and types|predict what a short program prints *f5
+L|Decisions: if, elif, else|turn a company rule into code *f6
+L|Lists and loops|process a thousand rows with four lines *f7
+L|Functions and your first tests|split work into small checked parts *f8
+L|Dictionaries and JSON|read the data format every API speaks *f9
+L|Errors and calm debugging|read a traceback from the bottom up *f10
+L|Files, modules, packages and virtual environments|organise a program of several files
+L|Object-oriented programming|model a real thing with state and behaviour
+L|Data structures and Big-O|choose the structure that keeps a program fast
+L|Recursion, sorting and searching|explain the cost of an algorithm
+L|Calling and designing APIs|build and document a small service with FastAPI
+L|Asynchronous programming|run many slow calls at once, safely
+L|HTML, CSS and how a page is drawn|build a readable, accessible page
+L|JavaScript and TypeScript|make the page respond and catch type errors early
+L|Bash scripting|automate a boring terminal job
+L|Clean code, design patterns and code review|review a pull request usefully
+L|Testing, CI/CD and documentation|make every push test itself
+L|C and C++ essentials|manage memory by hand once, to know what Python hides
+B|Take over a broken web application: write tests that show the faults, fix them, and pass a code review.
+S|4|C|Classical Artificial Intelligence|2.5|2,3|Solve problems with search, rules and logic, and know when these beat machine learning.
+L|What intelligence and AI have meant since 1950|separate a definition from a marketing line
+L|Rule-based and expert systems|build a rule engine that can explain its answer
+L|Knowledge representation|describe a small world in facts and relations
+L|Uninformed search: breadth-first and depth-first|solve a maze and count visited states
+L|Heuristics and A*|find the shortest route with far less work
+L|Games: minimax and pruning|write an unbeatable noughts-and-crosses player
+L|Constraint satisfaction|build a shift roster that breaks no rule
+L|Planning|turn a goal into ordered actions
+L|Logic-based reasoning and its limits|show a case where strict rules fail
+L|From symbols to statistics|explain why learning from data took over
+B|Schedule 30 people over 4 weeks under 8 hard rules, and explain every clash.
+S|5|C|Machine Learning|3|2,3,28|Train, compare and honestly evaluate models on real data.
+L|How a machine learns: fitting a line|train a model with your own gradient descent *a1
+L|Train, validation and test data|prove a model is not just memorising
+L|Linear and logistic regression|predict a number and a yes or no
+L|Metrics: accuracy, precision, recall, F1, ROC|pick the metric that matches the cost of a mistake
+L|Bias, variance, overfitting and regularisation|diagnose a model from its learning curve
+L|Decision trees and random forests|explain a prediction as a path of questions
+L|Gradient boosting|win on table-shaped data
+L|Nearest neighbours, SVM and naive Bayes|know the simple rivals worth trying
+L|Clustering and dimensionality reduction|find groups and check they are real
+L|Features, leakage and pipelines|find the column that quietly gives away the answer
+L|Semi-supervised and self-supervised learning|use data that has no labels
+L|Explainability and fairness|show which inputs drove a decision and who is harmed
+L|Saving, serving and watching a model|put a model behind an API and detect drift
+B|A model scores 99%. Prove why it is useless, fix the leak and rebuild it.
+S|6|C|Deep Learning and Neural Networks|3.5|5|Build a neural network by hand, then train serious ones in PyTorch.
+L|One neuron from scratch|train a neuron and find what it cannot learn *a2
+L|Layers, activations and the forward pass|compute a two-layer network on paper
+L|Backpropagation, step by step|build a tiny automatic-gradient engine
+L|Losses, optimisers and learning rates|read a loss curve like a doctor reads an ECG
+L|PyTorch: tensors, modules and training loops|move your hand-built network to PyTorch
+L|Regularisation, normalisation and initialisation|make a deep network trainable
+L|Convolutional networks|recognise images and see what filters detect
+L|Recurrent networks and LSTMs|model a sequence and meet its limits
+L|Attention from scratch|compute query, key and value by hand
+L|The Transformer, block by block|assemble a small GPT-style model
+L|Transfer learning and fine-tuning|adapt a large model with little data
+L|GPUs, memory and mixed precision|estimate whether a model fits
+L|TensorFlow and JAX compared|read code in all three frameworks
+B|A network's loss is stuck. Find the five planted faults with experiments, not guesses.
+S|7|C|Generative AI and Foundation Models|3|6,31|Explain, run, adapt and serve large models with open eyes about their limits.
+L|Next-word prediction: a tiny language model|build a model that writes, using counting *a3
+L|What makes a model generative|separate generating from classifying
+L|Tokenisation|show why some languages cost more tokens
+L|Inside a large language model|follow one token through every layer
+L|Pre-training: data, scale and cost|estimate the cost of a training run
+L|Instruction tuning and preference learning|explain how a text predictor becomes an assistant
+L|Sampling: temperature, top-k, top-p|control variety without breaking accuracy
+L|Hallucination: causes and controls|measure it on your own test set
+L|LoRA, quantisation and distillation|make a model smaller and check what it lost
+L|Serving models: batching, caching, throughput|compare a hosted API with your own server
+L|Open-weight and closed models, licences|choose a model you are legally allowed to use
+L|Image, audio, video and multimodal models|explain diffusion in one page
+B|Choose, adapt, quantise and serve an open-weight model under a fixed budget, and report honest scores.
+S|8|E|Prompt Engineering|2|3|Treat prompts as tested components, not lucky sentences.
+L|Prompts as experiments: the evaluation lab|compare two prompts on the same cases *a6
+L|Anatomy of a prompt and instruction hierarchy|say which instruction wins and why
+L|Zero-shot, few-shot and choosing examples|improve results by changing examples only
+L|Structure, delimiters and roles|stop data being read as instructions
+L|Decomposition and reasoning summaries|break one hard request into checked steps
+L|Structured outputs and schemas|get valid JSON every time, or fail loudly
+L|Tool and function calling|describe a tool so the model uses it correctly
+L|Multimodal prompting|ask precise questions about images and audio
+L|Templates, versions and change logs|roll back a prompt that got worse
+L|Prompt injection and prompt security|attack your own prompt, then defend it
+L|Failure analysis|sort failures into causes and fix the biggest one
+B|Raise a prompt from 60% to 90% on hidden test cases without making it longer than the limit.
+S|9|E|Context Engineering|2.5|8|Decide what a model should see, remember and forget.
+L|What context is, and why the same model behaves differently|run one question with four contexts
+L|Token budgets|allocate a window like a household budget
+L|Selecting and ranking context|choose the ten facts that matter
+L|Assembly and order|test how position changes answers
+L|Compression and compaction|shrink a long conversation without losing decisions
+L|Context rot|measure quality as context grows
+L|Short-term, episodic and semantic memory|design what is stored, where and for how long
+L|State management|keep facts out of chat and in a record
+L|Prompt caching|cut cost by ordering context well
+L|Forgetting, privacy and correction|delete a memory everywhere it lives
+L|Context evaluation|score context separately from the answer
+B|An assistant forgets a decision after 40 turns. Redesign its memory and prove the improvement.
+S|10|E|Harness Engineering|3|9,14|Build the runtime that lets a model act safely and recover from failure.
+L|Prompt, context and harness: three different jobs|place any fault in the right layer
+L|The execution loop and stop conditions|write a loop that always ends
+L|Tool execution and permissions|allow, ask or deny each action
+L|Sandboxing: files, shell and browser|limit the damage of a wrong action
+L|Sessions, checkpoints and resume|continue after a crash without repeating work
+L|Retries, timeouts and error recovery|know what is safe to try again
+L|Hooks and policy enforcement|enforce a rule in code, not in a prompt
+L|Skills and subagents|load instructions only when needed
+L|Budgets for time, tokens and money|stop a runaway agent
+L|Approval gates and human control|show a person exactly what they approve
+L|Logs, traces and replay|explain what an agent did last Tuesday
+L|Study of real coding-agent harnesses|compare three designs from their own docs
+B|Build a mini harness with permissions, budget, trace and resume. It must survive 20 injected faults.
+S|11|E|RAG and Knowledge Engineering|3|8,29|Build search-grounded systems whose answers can be checked.
+L|Meaning as numbers: vectors and similarity|rank text by similarity from scratch *a4
+L|RAG from scratch|answer from documents, with citations, or refuse *a5
+L|Parsing PDFs, tables and scans|get clean text out of ugly files
+L|Chunking strategies|pick chunk size by measurement
+L|Embedding models|choose one for Indian languages by testing
+L|Vector databases and approximate search|explain what speed costs in accuracy
+L|Keyword, hybrid search and reranking|rescue questions that vectors miss
+L|Query rewriting and multi-step retrieval|answer questions that need two documents
+L|Knowledge graphs and GraphRAG|know when relations beat similarity
+L|Measuring retrieval and groundedness|separate a search fault from a writing fault
+L|Access control, freshness and poisoned documents|never show a user what they may not read
+L|Production RAG architecture|draw and cost the whole system
+B|A RAG system answers 5 of 20 test questions. Raise it to 17 and show which change earned what.
+S|12|A|Workflow Automation and iPaaS|2|1,3|Design automations that survive real, messy days.
+L|Triggers, actions and data flow|draw a workflow before opening a tool
+L|n8n: your first reliable workflow|build, test and name things clearly
+L|Expressions and data shaping|turn one system's format into another's
+L|Webhooks and APIs|connect a tool that has no ready-made node
+L|Authentication and OAuth|explain who is trusted, for what, until when
+L|Schedules, queues and rate limits|process 10,000 items without being blocked
+L|Errors, retries and idempotency|run twice, charge once
+L|Human approvals|pause safely and resume later
+L|AI steps inside workflows|give AI the fuzzy step and code the rest
+L|Monitoring, versions and deployment|know it broke before the customer does
+L|n8n, Make, Zapier, Power Automate, Workato, Pipedream|choose by need, not by habit
+B|A workflow sent 400 people the same message twice. Find why, repair the data and make it impossible.
+S|13|A|RPA and Intelligent Process Automation|2.5|12|Automate systems that have no API, and know when not to.
+L|RPA, workflow, API automation and agents compared|choose the cheapest reliable option
+L|Process discovery and mapping|find the exceptions people forgot to mention
+L|Browser automation with Playwright|write a robot that waits properly
+L|Selectors that survive a redesign|find elements by meaning, not position
+L|Robot Framework and reusable keywords|write tests a non-programmer can read
+L|Desktop automation|automate an old Windows application
+L|UiPath, Automation Anywhere, Blue Prism, Power Automate Desktop|map the same process in each vendor's terms
+L|OCR and document processing|extract fields and send doubtful ones to a person
+L|Attended, unattended and orchestrated bots|run ten robots from one queue
+L|Exceptions, logs and governance|separate a business exception from a crash
+B|Process 100 messy invoices with zero silent errors. Anything uncertain must reach a human queue.
+S|14|E|Agentic AI and Multi-Agent Systems|3|8,11|Build agents with clear goals, limits and test cases.
+L|An agent loop from scratch|give a model tools, a budget and a stop rule *a7
+L|Chatbot, workflow or agent?|refuse to build an agent when a workflow will do
+L|Tool design|write tools that are hard to misuse
+L|Planning and re-planning|recover when step three fails
+L|Reflection and verification|check work with evidence, not self-praise
+L|Agent memory and state|share facts between runs safely
+L|Agent evaluation|score the path as well as the result
+L|Multi-agent patterns|know when a second agent helps and when it only costs more
+L|Delegation and communication|hand over work with a clear contract
+L|Cost, latency and model routing|halve the bill and hold quality
+L|OpenAI Agents SDK, Google ADK, CrewAI, Microsoft Agent Framework, smolagents|build one task in two frameworks
+L|Agent security|stop a web page from giving your agent orders
+B|An agent must finish 18 of 20 real tasks under a fixed budget, with no forbidden action.
+S|15|E|Protocols and Interoperability|2|3,14|Connect tools, models and agents through open standards.
+L|REST, webhooks, WebSockets and server-sent events|pick the right pipe for the job
+L|JSON-RPC|read and write the message format under MCP
+L|MCP: hosts, clients, servers|explain tools, resources and prompts
+L|Build an MCP server|expose a safe tool and test it
+L|Build an MCP client|discover and call tools you did not write
+L|Authorisation for remote servers|give least access and revoke it
+L|A2A and agent-to-agent work|describe an agent so another can hire it
+L|Protocol security|find poisoned tool descriptions
+B|Build an MCP server and client, then break your own server and close the hole.
+S|16|E|AI Coding Agents and Software Development with AI|2|3,10|Direct coding agents like a tech lead and own the result.
+L|How coding agents read a repository|give the right files, not all files
+L|Plan first, code second|write a plan an agent cannot misread
+L|Tests as the contract|let failing tests drive the agent
+L|CLAUDE.md, AGENTS.md and repository instructions|write short rules that change behaviour
+L|Reviewing AI-written code|catch the confident mistake
+L|Terminal agents and IDE agents|compare Codex, Claude Code, Cursor, Copilot and Gemini CLI fairly
+L|Hooks, skills, subagents and MCP|extend an agent safely
+L|Refactoring and large codebases|change 200 files in reviewable steps
+L|Permissions, secrets and supply chain|stop an agent leaking a key
+L|Measuring real productivity|track defects and rework, not lines
+B|Add a feature to an unfamiliar open-source project with an agent, with tests, and defend every line in a viva.
+S|17|E|Voice AI and Real-Time Multimodal Systems|3|7,14|Build a voice assistant that listens, answers fast and can be interrupted.
+L|Sound as numbers|draw a waveform and a spectrogram
+L|Speech to text|measure word error rate in two languages
+L|Text to speech|judge a voice with a fair listening test
+L|Voice activity detection and turn-taking|know when a person has finished
+L|Streaming and the latency budget|account for every 100 milliseconds
+L|Interruptions|stop speaking at once and keep the thread
+L|Indian languages and code-mixing|handle Telugu, Hindi and English in one sentence
+L|Telephony|connect an assistant to a phone line
+L|Consent, recording and voice misuse|refuse to clone a voice without permission
+L|Evaluating voice agents|test accents, noise and patience
+B|A live assistant in two languages, under 1.5 seconds to first sound, that handles ten interruptions.
+S|18|A|AI Testing, Evaluation and Observability|2.5|8|Prove a system works, and notice when it stops.
+L|Unit, integration, end-to-end and regression tests|choose the cheapest test that would catch it
+L|Golden datasets|build 50 cases that represent real use
+L|Metrics for generated text|score without fooling yourself
+L|Model-as-judge and its limits|check the judge against people
+L|Human evaluation|write a guide two people can agree on
+L|Is the difference real?|compare two systems with a paired test
+L|Evaluating RAG and agents|score each stage alone
+L|Red teaming|attack with permission and report clearly
+L|Traces, logs and metrics|follow one request through the system
+L|Cost and latency measurement|report the slow tail, not only the average
+L|Reproducibility|let a stranger repeat your result
+B|A release looks better in the demo. Prove that it is worse, and block it with an automatic check.
+S|19|A|AI Product Engineering and Commercialisation|2.5|3,18|Take a useful idea to paying users responsibly.
+L|Problem discovery and interviews|hear problems, not compliments
+L|Requirements and success measures|write a one-page brief a team can build
+L|UX for uncertain systems|design for the wrong answer
+L|Architecture for a real product|draw front end, back end, data and model
+L|Accounts, permissions and multi-tenancy|keep one customer's data from another
+L|Payments and subscriptions|handle the payment that fails
+L|Docker, deployment and CI/CD|release on a Tuesday without fear
+L|Scaling and reliability|set a target and know when you miss it
+L|Unit economics of AI|find the cost of one answer
+L|Pricing and product-market fit|test a price before building
+L|Licences, intellectual property and privacy|ask a lawyer the right questions
+L|Support, incidents and documentation|write the message you send when it breaks
+B|Ten real users, one month, a live product, and a report on what they actually did.
+S|20|D|Data Engineering, Cloud and MLOps|3|29|Run data and models in the cloud, repeatably and affordably.
+L|Cloud basics: compute, storage, network, identity|read a cloud bill
+L|AWS, Azure and Google Cloud compared|translate a design between them
+L|Docker in depth|build a small, safe image
+L|Kubernetes essentials|explain what happens when a pod dies
+L|Streaming data|process events that arrive late
+L|Distributed computing|know when one big machine is enough
+L|GPUs, CUDA and accelerators|size hardware for a model
+L|Experiment tracking and model registries|find last month's best model
+L|Serving with vLLM and Ollama|run a model locally and in the cloud
+L|Deployment pipelines for ML and LLMs|promote a model only if tests pass
+L|Drift and model monitoring|notice slow decay
+L|Infrastructure as code and cost control|rebuild everything from a file
+B|Deploy a model with tracking, automatic tests, monitoring and rollback, then survive a bad release.
+S|21|A|AI Security, Governance and Responsible AI|2.5|8,18|Find, reduce and explain the risks of an AI system.
+L|Threat modelling|list who could harm the system and how
+L|Prompt injection and jailbreaks|defend in layers and test each layer
+L|Data leaks and tool misuse|trace how private data could leave
+L|Secrets, identity and access|give each part the least it needs
+L|Poisoning, adversarial examples and supply chain|check where a model and package came from
+L|Privacy and data protection|map personal data in a real system
+L|Bias and fairness|measure harm across groups
+L|Transparency and human oversight|design a decision a person can overturn
+L|Law: India's DPDP Act, EU AI Act and others|find the current text and who it applies to
+L|Risk assessment and responsible release|write the page that says "not yet"
+B|Audit an AI hiring tool: security, privacy, fairness, oversight. Recommend release, repair or stop.
+S|22|C|Reinforcement Learning and Advanced AI|3.5|6|Teach an agent by reward, and see how reward can go wrong.
+L|Bandits: explore or exploit|beat a fixed choice with a simple rule
+L|Markov decision processes|describe a problem as states, actions, rewards
+L|Value functions and dynamic programming|solve a small grid world exactly
+L|Q-learning|learn the same world by trial
+L|Deep Q-networks|replace the table with a network
+L|Policy gradients|learn the action directly
+L|Actor-critic and PPO|explain the method behind much modern RL
+L|Model-based and offline RL|learn from a fixed log safely
+L|Preference learning|train from choices instead of scores
+L|Reward hacking and alignment|build a reward that gets cheated, then repair it
+B|Train an agent on a new environment, then find and close the loophole it exploits.
+S|23|R|AI Research and PhD Preparation|3|5,6,18|Ask a clear question, test it fairly and write it so others can check.
+L|Thinking like a researcher|turn curiosity into a testable question
+L|Reading a paper in three passes|summarise a paper without copying it
+L|Searching the literature|find the paper that already did your idea
+L|Hypotheses and experimental design|decide in advance what would prove you wrong
+L|Baselines and ablations|find which part did the work
+L|Statistics for experiments|report uncertainty, not one lucky run
+L|Building a dataset|document who, what, how and why
+L|Reproducing a result|report failure to reproduce fairly
+L|Research ethics|get consent and avoid harm
+L|Writing a paper|make every claim point to evidence
+L|Peer review and presenting|give and take criticism well
+L|Proposals and PhD applications|know what readiness is, and that it is not admission
+B|Reproduce one published result, test one change, and write a four-page paper with public code.
+S|24|R|AGI and General Intelligence Research|2.5|22,23|Discuss general intelligence with evidence and labels, not hype.
+L|What is intelligence?|compare four definitions and their tests
+L|Narrow, general and the frameworks between|place a system on more than one scale
+L|Generalisation and transfer|test a model outside its comfort zone
+L|Continual learning and forgetting|show forgetting in a small network
+L|Reasoning and planning: what evidence shows|separate a skill from a remembered answer
+L|World models|train one for a toy world
+L|Memory and cognitive architectures|map an agent to an architecture
+L|Embodiment and multimodality|weigh the case for a body
+L|Interpretability|find a feature inside a small network
+L|Alignment|explain three open problems fairly
+L|Measuring general ability|find what a benchmark misses
+B|Write a debate paper: label each claim established, active research, disputed or speculation, with sources.
+S|25|R|Quantum Computing and Quantum AI|3|2,3|Simulate small quantum circuits and tell promise from hype.
+L|Classical bits and why quantum is different|say what a quantum computer is not
+L|Complex vectors and the qubit|write a qubit as two numbers
+L|Gates as matrices|build H, X and Z yourself
+L|Superposition and measurement|predict the counts, then simulate
+L|Entanglement|build a Bell state and test it
+L|Circuits in Qiskit|move your simulator's circuits to Qiskit
+L|Deutsch–Jozsa and Grover|show a provable gain in queries
+L|Shor's algorithm, the idea|explain why cryptographers care
+L|Noise and error correction|see a good circuit fail
+L|Quantum simulation and chemistry|explain the strongest use case
+L|Quantum machine learning|compare honestly with a classical rival
+B|Write a 3-qubit simulator from scratch, check it against Qiskit, and run Grover's search.
+S|26|R|Frontier and Interdisciplinary Technologies|2.5|6|Go deep in one frontier and speak sensibly about the rest.
+L|Computer vision: detection, segmentation, tracking|count objects in a video
+L|Robotics: sensing, control and motion|drive a simulated robot to a goal
+L|Embodied AI and spatial intelligence|link language to action in a simulator
+L|Autonomous systems and safety cases|argue why a system is safe enough
+L|Edge AI|run a model on a small device
+L|Federated learning|train without collecting the data
+L|Privacy-preserving machine learning|add noise and measure the price
+L|Synthetic data|test whether it helps or misleads
+L|Neuromorphic computing|simulate a spiking neuron
+L|AI for science|study one real discovery and its checks
+L|Human-computer interaction and brain-computer interfaces|run a five-person usability test
+L|AI in education, health, business and industry|write a domain brief with its rules and risks
+B|Pick one frontier, build a working demonstration and write what it still cannot do.
+S|27|D|Data Analytics and Business Intelligence|2|2|Do the job of a data analyst: question, query, chart, recommendation.
+L|From a vague question to a clear metric|define a number two people compute the same way *d1
+L|SQL: select, filter and group|answer business questions from a table *d2
+L|SQL joins and the duplicate-row trap|combine tables without inventing rows *d3
+L|Spreadsheets done properly|build a clean model with lookups and pivots
+L|SQL window functions|rank, compare with last month, running totals
+L|Dates, cohorts and retention|show whether people come back
+L|Funnels and segmentation|find where users leave
+L|Charts that tell the truth|choose the form and remove the noise
+L|Dashboards in Power BI, Tableau or Looker Studio|build a page a manager uses weekly
+L|DAX and data models|build a star schema and measures
+L|Exploring an unknown dataset|write the first ten questions you ask
+L|Telling the story|one finding, one chart, one decision
+L|The analyst's job: requests, ethics and interviews|say no to a misleading chart
+B|One messy database, one vague request, 48 hours: deliver a dashboard, a one-page answer and your checks.
+S|28|D|Data Science|3|2,3,27|Combine statistics, code and judgement to answer hard questions.
+L|Cleaning messy data|fix types, blanks and duplicates with a record of each change *d4
+L|Uncertainty: how sure are we?|put a range around a number with the bootstrap *d5
+L|NumPy: thinking in arrays|remove slow loops
+L|pandas: tables in Python|reshape, group and join
+L|Exploratory analysis|find the surprise before modelling
+L|Visualisation with Matplotlib|make a chart ready to publish
+L|Sampling and bias in data|find who is missing
+L|A/B tests|plan the sample size before starting
+L|Correlation, causation and confounders|draw the cause diagram first
+L|Causal inference|estimate an effect without an experiment
+L|Regression for explanation|read coefficients without overclaiming
+L|Framing a machine learning problem|choose target, baseline and cost of error
+L|Notebooks, projects and reproducible work|hand over work that runs again
+L|Communicating uncertainty|tell a manager "probably" properly
+B|A company says training raised performance. Test the claim, find the confounder and present the answer.
+S|29|D|ETL, ELT and Analytics Engineering|2.5|3,27|Build data pipelines that are repeatable, tested and trusted.
+L|ETL from scratch: a pipeline you can run twice|load data without duplicates *d6
+L|ETL or ELT? Lakes, warehouses and lakehouses|choose where the work happens
+L|Extracting from files, APIs and databases|pull only what changed
+L|File formats: CSV, JSON, Parquet|measure size and speed yourself
+L|Data modelling: facts, dimensions, star schema|design tables analysts enjoy
+L|Slowly changing dimensions|remember what was true last year
+L|Data quality tests and contracts|stop bad data at the door
+L|DuckDB and warehouse SQL|query millions of rows on a laptop
+L|dbt: transformations as software|version, test and document SQL
+L|Orchestration with Airflow|run steps in order and recover
+L|Backfills and late data|repair history without double counting
+L|Lineage, privacy and documentation|answer "where did this number come from?"
+B|Yesterday's load ran one and a half times. Find the damage, repair it and prove totals match the source.
+S|30|E|LangChain, LangGraph and LLM Frameworks|2.5|8,11|Use frameworks by choice, knowing what they hide.
+L|Chains from scratch, then in LangChain|rebuild the pipe operator, then use the real one *a8
+L|Models, messages and prompt templates|swap a model without rewriting the application
+L|Output parsers and structured output|validate and repair model output
+L|Tools in LangChain|wrap a function as a tool, with a schema
+L|Document loaders, splitters and vector stores|rebuild your own RAG in LangChain
+L|Retrievers and grounded chains|return the answer with its sources
+L|LangGraph: state, nodes and edges|draw an agent as a graph
+L|Checkpoints, memory and human approval|pause, edit and resume a run
+L|Multi-agent graphs|route work without a tangle
+L|Streaming and async|show progress while the work runs
+L|Tracing and evaluation|find the slow or wrong step
+L|LlamaIndex, Haystack, DSPy and plain Python|choose, or choose none
+L|Upgrades and lock-in|move versions without fear
+B|Rebuild a tangled 400-line chain as a tested graph with approval, resume and a trace.
+S|31|C|Natural Language Processing and Indian Languages|2.5|5,6|Work with text in many scripts, before and beyond chatbots.
+L|Text is bytes: Unicode, scripts and normalisation|fix broken Telugu and Hindi text
+L|Tokenising and cleaning|know what cleaning destroys
+L|Bag of words and TF-IDF|build a strong simple classifier
+L|Word vectors|find neighbours and hidden bias
+L|Sequence labelling and entity extraction|pull names, dates and places from text
+L|Classification and sentiment|handle sarcasm, code-mixing and class imbalance
+L|Machine translation|score a translation and see where scores mislead
+L|Summarisation|check a summary against its source
+L|Low-resource languages|make progress with 500 examples
+L|Building an Indian-language dataset|collect with consent and write its data card
+B|Build a code-mixed Telugu-English classifier that beats an honest simple baseline.
+S|32|D|Applied ML Systems: Forecasting, Recommendation and Search|3|5,29|Build the machine learning that most companies actually use.
+L|Time series basics|separate trend, season and noise
+L|Forecasting and honest back-tests|beat "same as last week"
+L|Anomaly detection|raise fewer, better alarms
+L|Recommenders: popularity to matrix factorisation|recommend with only clicks
+L|Search and learning to rank|measure whether results improved
+L|Fraud and rare events|work with one positive in a thousand
+L|Churn and customer value|act on a prediction, not only make it
+L|Optimisation with predictions|assign people or stock under limits
+L|Online experiments and feedback loops|see how a model changes its own data
+L|Feature stores and real-time decisions|give training and live use the same numbers
+B|Forecast demand for 50 products, choose stock under a budget, and compare the money saved with a simple rule.
+S|33|A|Career, Communication and Leadership in AI|1.5|-|Turn skill into trusted work: portfolio, interviews, teaching, leading.
+L|Choosing a role: analyst, scientist, engineer, architect, researcher|match evidence of your skill to a job
+L|A portfolio that proves things|show one problem, one result, one honest limit
+L|Technical writing|explain one idea to two audiences
+L|Interviews: coding, design and case|practise aloud and review yourself
+L|Forward-deployed work and consulting|find the real problem at a client's desk
+L|Teaching AI to others|run a session where people build
+L|Leading AI projects|estimate, say no and report bad news early
+L|Open-source and community|become useful to a project
+L|Ethics at work|raise a concern so that it is heard
+L|A lifelong learning system|separate breakthrough, product and noise each week
+B|Teach one hard idea to ten beginners, measure what they learned and publish the material.

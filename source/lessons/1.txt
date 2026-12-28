@@ -1,0 +1,1160 @@
+@@ f1 | lesson | What a computer actually does | 35
+%%why
+Every AI system is a program running on a machine. "The model needs 24 GB", "it is slow because it swapped to disk" and "we need a GPU" are all sentences about four parts. Learn the parts once and those sentences stop being mysterious.
+%%simple
+A computer does one simple thing extremely fast: it takes a small instruction, does it, and moves to the next. Add two numbers. Copy this value there. Compare these two. Nothing else.
+
+Four parts share the work. The **CPU** does the instructions. **RAM** holds what is being used right now and is wiped when power goes. **Storage** (SSD or hard disk) keeps things for years but is much slower. The **GPU** is thousands of small workers who all do the same sum at the same time.
+%%analogy
+Think of a tiffin centre. The cook is the CPU. The counter in front of him is RAM: small, quick to reach, cleared every night. The store room is storage: large, but each trip takes time. If the counter is too small, the cook keeps walking to the store room and orders become late. A GPU is a hall of a thousand helpers who each roll one chapati at the same moment. Brilliant for chapatis, useless for one complicated biryani.
+%%tech
+Everything is stored as **bits**, each 0 or 1. Eight bits make a **byte**, which can hold 256 different values. Roughly, 1 KB is a thousand bytes, 1 MB a million and 1 GB a billion.
+
+Approximate waiting times, which matter more than exact ones: a value already inside the CPU takes about a nanosecond, RAM takes about 100 nanoseconds, a fast SSD about 100 microseconds, and a reply from a server in another country about 100 milliseconds. Each step outward is hundreds of times slower or more.
+%%flow
+Click | The mouse sends a signal
+Operating system | Decides which program should get it
+CPU | Runs that program's next instructions
+RAM | Supplies the data being used now
+Storage | Loads anything not already in RAM
+Screen | Shows the result
+%%inside
+The CPU repeats a cycle: **fetch** the next instruction from memory, **decode** what it means, **execute** it, and store the result. A 3 GHz processor ticks three billion times a second. One tick is so short that light travels only about 10 centimetres.
+
+When you open a file, the operating system copies it from storage into RAM. You edit the RAM copy. "Save" writes it back. That is why a power cut destroys unsaved work and leaves the old file untouched.
+%%tasktype fill
+%%task
+Work these out with a pen first. Use 1 GB = 1,000,000,000 bytes.
+%%fill
+A model has 7 billion numbers and each takes 2 bytes. How many GB just to hold it? | 14 | 7 billion × 2 bytes = 14 billion bytes = 14 GB. This is the first sum every AI engineer does.
+The same model is compressed so that each number takes half a byte (4 bits). How many GB now? | 3.5 | 7 billion × 0.5 = 3.5 billion bytes. This compression is called quantisation.
+Your laptop has 8 GB of RAM. The system and browser already use 5 GB. How many GB are free? | 3 | 8 − 5 = 3 GB, so even the compressed model does not fit comfortably.
+You typed for an hour and never saved. Which part held your text: CPU, RAM or storage? | RAM ; memory | Unsaved work lives in RAM, which is wiped when power goes.
+%%hints
+Multiply the count of numbers by the bytes for each one.
+4 bits is half of 8 bits, so it is half a byte.
+%%real
+Before a company buys GPUs, someone does exactly the sum you just did, then adds room for the conversation and for many users at once. A wrong answer here costs lakhs.
+%%mistakes
+Calling storage "memory". A phone with 128 GB of storage may have only 6 GB of RAM.
+Thinking a GPU makes everything faster. It only helps when the same sum repeats over lots of data.
+Believing a faster CPU fixes a program that is waiting for the network.
+%%bugtype fill
+%%bugtext
+A friend says: "My laptop becomes very slow with 40 browser tabs open. The disk light never stops. I will buy a bigger SSD." Diagnose it.
+%%bugfill
+Which part has run out: CPU, RAM or storage? | RAM ; memory | Each tab needs RAM. When RAM is full, the system moves pieces to disk and back.
+Will a bigger SSD fix it? yes or no | no | It adds shelf space in the store room. The counter is still too small. Close tabs or add RAM.
+%%quiz
+? Power fails while you are editing. What survives?
+- Everything you typed, because the CPU remembers it
++ The version you last saved
+- Nothing, the whole file is wiped
+! The saved file is on storage. The edits were only in RAM.
+? Why are GPUs good for AI?
++ AI repeats the same simple sums over huge tables of numbers
+- They understand language better than CPUs
+- They have larger hard disks
+! A GPU does thousands of identical sums at once. It understands nothing.
+? Which is slowest to answer?
+- RAM
+- SSD
++ A server in another country
+! The trip over the network takes roughly a thousand times longer than an SSD read.
+%%explain
+Explain to a younger cousin why a phone with plenty of free storage can still be slow.
+%%rubric
+Separates RAM from storage; says RAM holds what is in use now; says what happens when RAM is full.
+%%challenge
+Find your own machine's CPU, RAM and storage. What is the largest model, in billions of numbers at 4 bits each, that could fit in half of your RAM?
+%%research
+Modern processors are limited less by arithmetic than by moving data, a problem known as the memory wall. Much research on AI hardware is about bringing memory closer to computation. Open question: how far can we go by redesigning the chip, and how much needs different algorithms?
+%%notes
+CPU does, RAM holds now, storage keeps, GPU repeats.
+Model size in GB = billions of numbers × bytes per number.
+Each step away from the CPU is far slower.
+%%read
+Python's own explanation of how it stores numbers | https://docs.python.org/3/library/stdtypes.html
+
+@@ f2 | lesson | Files, folders, paths and the terminal | 40
+%%why
+Coding agents, servers and data pipelines all work through files and commands. Someone who is comfortable in a terminal can use any computer in the world, even one with no screen.
+%%simple
+Files live inside folders, and folders live inside other folders. A **path** is the address of a file. The **terminal** is a place where you type a command and the computer answers with text. It is the same computer, with typing in place of clicking.
+%%analogy
+A path is a postal address: country, state, city, street, house. A full address works from anywhere. "The house next door" only works if we know where you are standing. That is the difference between an **absolute** path and a **relative** one.
+%%tech
+An absolute path starts at the top: `/home/hari/data/members.csv` on Linux and macOS, `C:\Users\hari\data\members.csv` on Windows. A relative path starts from the folder you are in.
+
+`.` means this folder and `..` means the folder above. The commands you need first: `pwd` (where am I), `ls` (what is here), `cd` (go), `cat` (show a file), `mkdir` (make a folder), `cp` (copy), `mv` (move or rename).
+%%flow
+You type | cat data/members.csv
+Shell | Splits it into a command and its arguments
+Operating system | Finds the file and checks permission
+Program | Reads the bytes
+Terminal | Shows the text
+%%inside
+The program that reads your typing is called a **shell**, usually bash, zsh or PowerShell. Every shell session remembers one thing above all: the current folder. When you give a relative path, the shell joins it to the current folder. Most "file not found" errors mean that the current folder is not the one you think.
+%%tasktype term
+%%task
+This is a small practice terminal. Somebody left a member list in the wrong place.
+
+1. Find where you are and look around.
+2. Read `inbox/note.txt` and follow it.
+%%term
+{"fs":{"/home/you/inbox/note.txt":"Please make a folder called data in your home folder.\nMove members.csv from inbox into it.\nThen rename it to members_2026.csv","/home/you/inbox/members.csv":"name,city\nAsha,Vizag\nRavi,Hyderabad","/home/you/projects/readme.txt":"Nothing here yet."},"cwd":"/home/you","goals":[{"file":"/home/you/data/members_2026.csv","say":"members_2026.csv is inside data"},{"nofile":"/home/you/inbox/members.csv","say":"the old copy has left inbox"}]}
+%%hints
+Start with pwd, then ls, then cat inbox/note.txt
+mkdir data makes the folder. mv needs two things: from, then to.
+mv inbox/members.csv data/members_2026.csv moves and renames in one step.
+%%real
+A data team receives a new file every night. A script with four of these commands puts it in the right folder with the date in its name. Nobody has to wake up.
+%%mistakes
+Spaces in file names. The shell reads `my file.csv` as two things. Use quotes or an underscore.
+Running `rm` without looking. There is no recycle bin in the terminal.
+Forgetting that Linux treats `Data` and `data` as different names.
+%%bugtype fill
+%%bugtext
+You are in `/home/you/projects`. You type `cat data/members_2026.csv` and get "No such file". The file is at `/home/you/data/members_2026.csv`.
+%%bugfill
+Write a relative path from where you are that would work | ../data/members_2026.csv | `..` goes up from projects to /home/you, then down into data.
+Write the absolute path | /home/you/data/members_2026.csv | An absolute path works from any folder.
+%%quiz
+? What does `..` mean?
+- The home folder
++ The folder above this one
+- The previous command
+! One dot is here, two dots is one level up.
+? A script works on your laptop but says "file not found" on the server. First suspect?
++ It uses a relative path and runs from a different folder
+- The server's CPU is slower
+- The file is too large
+! The current folder changed, so the relative address points somewhere else.
+? Which command renames a file?
+- cp
+- cat
++ mv
+! Renaming is moving a file to a new name in the same place.
+%%explain
+Explain absolute and relative paths using directions to your own home.
+%%rubric
+Absolute works from anywhere; relative depends on the current location; gives a sensible example.
+%%challenge
+On your own computer, open a terminal and find a file you downloaded this week without using the mouse.
+%%research
+The 1970s idea behind Unix was many small programs that each do one job and pass text to each other. AI agents now use the same tools. Open question: are commands designed for people the right interface for machines, or should agents get something else?
+%%notes
+pwd, ls, cd, cat, mkdir, cp, mv.
+"File not found" usually means wrong current folder.
+Absolute from the top, relative from here.
+%%read
+File paths in Python's documentation | https://docs.python.org/3/library/pathlib.html
+
+@@ f3 | lesson | What happens when you open a website | 40
+%%why
+Every AI app is a conversation between computers. When you call a model, pay online or send a message, the same few steps happen. If you know them, you can say which step broke.
+%%simple
+You type a name. Your computer asks "what is the number for this name?", connects to that number, and sends a short text request. The other computer, called a **server**, sends back a short text reply with a **status code** and the content. Your browser draws it.
+%%analogy
+You want to order from a shop. You know its name, so you look up the phone number (**DNS**). You call and agree on a private language so that nobody can listen (**TLS**, the S in HTTPS). You say "please give me item 42" (**request**). The shop says "here it is", "we do not have that" or "our kitchen is on fire" (**response** with a status code).
+%%tech
+A request has a **method** (GET to read, POST to send), a **path**, **headers** (extra facts, such as who you are) and sometimes a **body**.
+
+Status codes come in families. 2xx: it worked. 3xx: look elsewhere. 4xx: the request is wrong. 5xx: the server failed. The ones you will meet most are 200 OK, 401 not signed in, 403 not allowed, 404 not found, 429 too many requests and 500 server error.
+%%flow
+Name | buildmates.in
+DNS | Name becomes an address such as 203.0.113.7
+TCP + TLS | A reliable, private connection
+Request | GET /events HTTP/1.1
+Server | Runs code, asks its database
+Response | 200 OK and the page
+%%inside
+Data travels as small **packets** that may take different routes and arrive in the wrong order. **IP** gets each packet to the right machine. **TCP** numbers them, asks again for missing ones and puts them in order. **HTTP** is only the wording of the message carried on top. Each layer trusts the one below and ignores how it works.
+
+A URL has parts: `https://api.shop.in:443/orders?city=vizag` is scheme, host, port, path and query.
+%%tasktype fill
+%%task
+Read this URL: `https://api.example.com/v1/members?city=vizag&limit=10`
+%%fill
+What is the host? | api.example.com | The host is the machine's name, between // and the next /.
+What is the path? | /v1/members | The path says which thing on that machine you want.
+How many query parameters are there? | 2 ; two | city and limit, separated by &.
+You call it 500 times in a minute and get code 429. In one or two words, what must you do before trying again? | wait ; slow down ; back off ; pause ; retry later ; waiting | 429 means too many requests. Trying again at once makes it worse.
+%%hints
+The query begins after the question mark.
+4xx means that something about the request must change.
+%%real
+An app that calls an AI model shows "something went wrong". The log says 401. An engineer who knows the families does not touch the prompt. The key has expired.
+%%mistakes
+Sending private data in the query part of a URL. It is saved in logs and history. Put it in the body.
+Retrying a 400 or 401 error again and again. The same wrong request will fail for ever.
+Thinking that the padlock means the site is honest. It means that the line is private.
+%%bugtype fill
+%%bugtext
+A teammate's app shows these results. Say whose side to look at first. Answer `client` or `server`.
+%%bugfill
+404 when opening /evnets | client | The path is misspelt, so the request is wrong.
+500 when opening /events | server | The request was understood, but the server's code crashed.
+403 with a valid sign-in | client | The server knows you and says you lack permission. Ask for access. More tries will not help.
+%%quiz
+? What does DNS do?
++ Turns a name into a network address
+- Encrypts the page
+- Stores the website's files
+! It is the phone book. TLS does the encryption.
+? Which method normally sends new data?
+- GET
++ POST
+- DNS
+! GET asks to read. POST carries a body to be processed.
+? You get 503 from an AI provider. Best action?
+- Rewrite the prompt
+- Create a new account
++ Wait a little, then retry a limited number of times
+! 5xx is their side. Wait longer after each failure and set a maximum.
+%%explain
+A colleague says "the internet is down" but one website works and another does not. Explain three different steps that could have failed.
+%%rubric
+Names at least three of DNS, connection, TLS, request, server, response; explains why one site can work while another fails.
+%%challenge
+Open your browser's developer tools, choose the Network tab and reload a page. Find the slowest request and say whether waiting or downloading took longer.
+%%research
+HTTP/3 replaced TCP with a protocol called QUIC, partly because one lost packet in TCP holds back everything behind it. This matters for live voice. Open question: what should a network protocol look like when most of the traffic is machines talking to machines?
+%%notes
+DNS, connect, encrypt, request, respond, draw.
+2xx worked, 4xx fix the request, 5xx their fault.
+429 means wait.
+%%read
+HTTP explained by MDN | https://developer.mozilla.org/en-US/docs/Web/HTTP
+
+@@ f4 | lesson | Percentages, ratios and averages that mislead | 40
+%%why
+Model accuracy, attrition, discounts and growth are all percentages. Most wrong decisions with data come from simple arithmetic used carelessly, not from advanced mathematics used badly.
+%%simple
+A percentage means "out of a hundred". 30% is 30 out of every 100, or 0.30. An average is one number that stands for many. Both are useful, and both can hide the thing you needed to know.
+%%analogy
+A river is one metre deep on average. That does not tell you whether you can walk across. In the middle it may be four metres.
+%%tech
+Percentage change = (new − old) ÷ old × 100. The **base**, the number you divide by, is where people slip.
+
+**Percentage points** are different from per cent. If attrition goes from 10% to 15%, it rose by 5 percentage points, which is a 50% rise.
+
+The **mean** adds everything and divides by the count. The **median** is the middle value after sorting. One huge value pulls the mean but barely moves the median.
+%%flow
+Question | Did pay go up?
+Base | Compared with what?
+Measure | Mean or median?
+Groups | Same for everyone?
+Answer | One honest sentence
+%%inside
+A fall and an equal rise do not cancel. ₹100 down 20% is ₹80. ₹80 up 20% is ₹96, because the base changed.
+
+Averages can even reverse. Suppose company A promotes a higher share than company B in both sales and engineering, yet B's overall rate is higher, because B has far more people in the department where promotion is common. This is **Simpson's paradox**. Always look inside the groups.
+%%tasktype fill
+%%task
+Five people earn 20, 22, 25, 28 and 205 (thousand rupees a month).
+%%fill
+What is the mean? | 60 | The total is 300, divided by 5.
+What is the median? | 25 | It is the middle value once sorted.
+Which one describes a typical person here, mean or median? | median | Nobody earns near 60. One large salary pulled the mean up.
+Attrition moved from 8% to 12%. By how many percentage points? | 4 | 12 − 8.
+By what per cent did it rise? | 50 | (12 − 8) ÷ 8 × 100. Newspapers often mix up these two.
+%%hints
+For the mean, add all five numbers first.
+For the last one, divide by the old value, not the new one.
+%%real
+"Our AI screening is 95% accurate." If only 5 in 100 candidates are suitable, a program that rejects everybody is also 95% accurate. You will meet this trap again in machine learning.
+%%mistakes
+Adding percentages that have different bases.
+Reporting "200% growth" when it went from 1 to 3.
+Averaging averages. A team of 2 and a team of 200 must not count equally.
+%%bugtype fill
+%%bugtext
+A report says: "Team A (10 people) scored 90 on average. Team B (90 people) scored 60. The company average is 75."
+%%bugfill
+What is the correct company average? | 63 | (10 × 90 + 90 × 60) ÷ 100 = 6,300 ÷ 100. The report averaged two averages.
+%%quiz
+? A price rises 50%, then falls 50%. It is now
+- the same
++ 25% lower than at the start
+- 50% lower
+! 100 becomes 150, then 75.
+? When is the median the safer choice?
++ When a few values are extreme
+- When all values are nearly equal
+- Never, the mean is more scientific
+! The median ignores how extreme the extremes are.
+? "Errors fell from 2% to 1%." Which statement is also true?
+- Errors fell by 1%
++ Errors halved
+- Errors fell by 100%
+! They fell by 1 percentage point, which is 50%.
+%%explain
+Explain why the average salary in a company can rise in a year when nobody got a raise.
+%%rubric
+Recognises that the group of people changed (low earners left or high earners joined); separates average from individual change.
+%%challenge
+Make up numbers for two departments where women are promoted at a higher rate in each, but men have the higher overall rate. Check them.
+%%research
+Choosing one number to summarise a system decides who is ignored. AI benchmarks report averages too, and hide groups where the model fails. Open question: how should we report performance when no single number is fair?
+%%notes
+Always ask: per cent of what?
+Points are not per cent.
+Median for skewed data. Look inside groups.
+%%read
+Mean and median in Python's statistics module | https://docs.python.org/3/library/statistics.html
+
+@@ f5 | lesson | Python: values, names and types | 45
+%%why
+Python is the working language of AI. Today you write your first real programs, and more importantly learn to predict what a program will do before you run it.
+%%simple
+A program is a list of instructions, run from top to bottom. A **value** is a piece of data, such as `42` or `"Asha"`. A **variable** is a name stuck on a value so that you can use it again.
+%%analogy
+A variable is a sticky label, not a box. `x = 5` sticks the label x on the value 5. If you then write `x = 6`, the label moves. The 5 did not change into a 6.
+%%tech
+Four types to begin with: `int` (whole number), `float` (number with a decimal point), `str` (text, in quotes) and `bool` (`True` or `False`).
+
+The type decides what an operation means. `2 + 3` is 5, but `"2" + "3"` is `"23"`. Convert with `int("2")`, `float("2.5")` and `str(2)`. Put values into text with an **f-string**: `f"Hello {name}"`.
+%%flow
+Your text | total = price * 3
+Python reads it | Splits it into parts
+Bytecode | Small internal steps
+Interpreter | Runs each step
+Result | The name total points to a value
+%%inside
+`=` does not mean "equals". It means "work out the right side, then attach the name on the left". So `x = x + 1` is sensible: read the old value, add one, move the label.
+
+Division `/` always gives a float. `//` throws away the fraction and `%` gives the remainder, so `17 // 5` is 3 and `17 % 5` is 2.
+%%predict
+price = 100
+offer = price
+price = price + 50
+print(offer)
+print("7" * 3)
+print(7 / 2, 7 // 2, 7 % 2)
+%%task
+A community event has 118 people. A table seats 8.
+
+Set `full_tables` to the number of completely full tables, `left_over` to the people who remain, and `message` to exactly `14 full tables, 6 people left`, using the variables and not typing the numbers.
+%%starter
+people = 118
+seats = 8
+
+full_tables = 0
+left_over = 0
+message = ""
+
+print(message)
+%%check
+check(full_tables == 14, "full_tables is 14")
+check(left_over == 6, "left_over is 6")
+check(message == "14 full tables, 6 people left", "message has exactly the right text")
+check("people" in _src.split("seats = 8",1)[-1], "your code uses the variable people, not a typed number")
+%%solution
+people = 118
+seats = 8
+
+full_tables = people // seats
+left_over = people % seats
+message = f"{full_tables} full tables, {left_over} people left"
+
+print(message)
+%%hints
+// gives whole tables. % gives the remainder.
+An f-string starts with the letter f before the quote. Names go inside { }.
+%%real
+Every AI app builds text out of variables. A prompt such as `f"Summarise this in {language}: {document}"` is an f-string and nothing more.
+%%mistakes
+Using `=` when you mean "is it equal?". That is `==`.
+Forgetting that input from a user, file or web page arrives as text, even when it looks like a number.
+Naming a variable `list` or `str`, which hides Python's own tools.
+%%bugtext
+This program should add two ages that came from a web form. It should print 55. Fix it.
+%%bug
+age_a = "25"
+age_b = "30"
+total = age_a + age_b
+print(total)
+%%bugcheck
+check(total == 55, "total is the number 55")
+check(isinstance(total, int), "total is a whole number, not text")
+%%bugfix
+age_a = "25"
+age_b = "30"
+total = int(age_a) + int(age_b)
+print(total)
+%%quiz
+? After `a = 3`, `b = a`, `a = 10`, what is b?
++ 3
+- 10
+- An error
+! b was attached to the value 3. Moving the label a does not touch b.
+? What type is `7 / 7`?
+- int
++ float
+- str
+! `/` always gives a float, here 1.0.
+? What does `"5" + 5` do?
+- Gives 10
+- Gives "55"
++ Stops with a TypeError
+! Python refuses to guess whether you wanted text or a number.
+%%explain
+Explain what `count = count + 1` does, to someone who says it is impossible mathematics.
+%%rubric
+Says = is assignment, not equality; right side is worked out first using the old value; the name then points to the new value.
+%%challenge
+Given a number of minutes, such as 500, print `8 h 20 min` using only `//` and `%`.
+%%research
+Python checks types while running, which makes it quick to write and easy to break. Type hints and checkers find errors earlier. Open question: can machine-written code be made safer by stronger types than people would tolerate writing by hand?
+%%notes
+= attaches a name to a value.
+Input is text until you convert it.
+// whole part, % remainder, / always float.
+%%read
+An informal introduction to Python | https://docs.python.org/3/tutorial/introduction.html
+
+@@ f6 | lesson | Decisions: if, elif, else | 45
+%%why
+Rules run companies: who gets leave, which payment is suspicious, when to alert a person. Code that decides is the oldest form of automation, and it is still the right choice whenever the rule is clear.
+%%simple
+`if` runs some lines only when a condition is true. `elif` means "otherwise, if". `else` catches everything that remains. Python checks from the top and stops at the first true one.
+%%analogy
+A security guard with a checklist. "Has a pass? Go in. Otherwise, name on the visitor list? Sign here. Otherwise, please wait." He does not keep reading after he lets you in.
+%%tech
+Comparisons give a `bool`: `==`, `!=`, `<`, `<=`, `>`, `>=`. Join them with `and`, `or` and `not`. Lines that belong to an `if` are **indented** by four spaces. The indentation is not decoration. It is the meaning.
+
+Python lets you write `0 <= score <= 100`, which reads like mathematics.
+%%flow
+score = 72 | A value arrives
+score >= 90? | No, go on
+score >= 60? | Yes, stop here
+Run that block | grade = "Pass"
+Skip the rest | else is never checked
+%%inside
+`and` stops at the first false part and `or` stops at the first true part. This is called **short-circuiting**. It is useful: `if total > 0 and passed / total > 0.5` never divides by zero, because the second part is not run when total is 0.
+
+Empty things count as false: `0`, `""`, an empty list and `None`.
+%%predict
+marks = 95
+if marks >= 35:
+    print("pass")
+elif marks >= 90:
+    print("distinction")
+print("done")
+%%task
+Write the leave rule. Set `decision` using `days` (requested), `balance` (days left) and `notice` (days of notice).
+
+- If days is 0 or less: `"invalid"`
+- Otherwise, if days is more than balance: `"reject"`
+- Otherwise, if days is more than 5 and notice is under 14: `"ask manager"`
+- Otherwise: `"approve"`
+
+It is inside a function so that it can be tested many times. Only change the marked part.
+%%starter
+def leave_decision(days, balance, notice):
+    decision = "approve"
+    # write your rule here
+
+    return decision
+
+print(leave_decision(7, 10, 3))
+%%check
+check(leave_decision(0, 10, 30) == "invalid", "0 days is invalid")
+check(leave_decision(-2, 10, 30) == "invalid", "negative days are invalid")
+check(leave_decision(6, 5, 30) == "reject", "more than the balance is rejected")
+check(leave_decision(5, 5, 0) == "approve", "exactly the balance, 5 days, is approved")
+check(leave_decision(6, 10, 13) == "ask manager", "6 days with 13 days of notice goes to the manager")
+check(leave_decision(6, 10, 14) == "approve", "6 days with 14 days of notice is approved")
+%%solution
+def leave_decision(days, balance, notice):
+    if days <= 0:
+        decision = "invalid"
+    elif days > balance:
+        decision = "reject"
+    elif days > 5 and notice < 14:
+        decision = "ask manager"
+    else:
+        decision = "approve"
+
+    return decision
+
+print(leave_decision(7, 10, 3))
+%%hints
+Copy the order of the rule exactly. Order matters.
+"More than 5" is > 5. "Under 14" is < 14. Check the edges: 5 and 14.
+%%real
+Payment systems use thousands of such rules beside machine learning. A rule can be explained to a customer or a court. A model's score often cannot.
+%%mistakes
+Putting the wide condition first, so the narrow one is never reached.
+Writing `if city == "Vizag" or "Hyderabad"`. The second part is always true. Write `if city == "Vizag" or city == "Hyderabad"`.
+Forgetting to test the exact edge value.
+%%bugtext
+Grades: 90 and above is A, 60 and above is B, the rest is C. Everybody with 90 or more is getting B. Fix it.
+%%bug
+def grade(marks):
+    if marks >= 60:
+        return "B"
+    elif marks >= 90:
+        return "A"
+    else:
+        return "C"
+%%bugcheck
+check(grade(95) == "A", "95 is A")
+check(grade(90) == "A", "90 is A")
+check(grade(60) == "B", "60 is B")
+check(grade(59) == "C", "59 is C")
+%%bugfix
+def grade(marks):
+    if marks >= 90:
+        return "A"
+    elif marks >= 60:
+        return "B"
+    else:
+        return "C"
+%%quiz
+? How many branches of one if / elif / else run?
++ Exactly one
+- All that are true
+- At least two
+! Python stops at the first true condition. else guarantees that one runs.
+? `if name == "Asha" or "Ravi":` is
+- true only for Asha or Ravi
++ always true
+- a syntax error
+! It reads as (name == "Asha") or ("Ravi"), and non-empty text counts as true.
+? Which test finds the most mistakes in a rule "more than 5"?
+- Trying 3
+- Trying 100
++ Trying 5 and 6
+! Mistakes hide at the edges.
+%%explain
+When is a set of if-rules better than an AI model for a decision? Give one example of each.
+%%rubric
+Rules when criteria are clear, stable, must be explained; model when patterns are fuzzy or too many; sensible examples.
+%%challenge
+Write a function that says whether a year is a leap year: divisible by 4, except centuries, unless divisible by 400.
+%%research
+Real programs have so many paths that nobody can test them all. Formal verification proves that a rule can never be broken, for all inputs. Open question: how do we get such guarantees for systems that mix rules with learned models?
+%%notes
+First true branch wins, so put narrow before wide.
+Test the edges.
+Indentation is meaning.
+%%read
+More control flow tools | https://docs.python.org/3/tutorial/controlflow.html
+
+@@ f7 | lesson | Lists and loops | 50
+%%why
+One salary is arithmetic. Ten thousand salaries is a loop. Loops are also the heart of machine learning, where the same small step runs millions of times.
+%%simple
+A **list** holds many values in order: `[12, 7, 30]`. A **for loop** takes them one at a time and runs the same lines for each. You write the work once.
+%%analogy
+A teacher with a pile of answer sheets. Take the top one, mark it, add to the total, take the next. The pile may be 5 or 500. The method is the same.
+%%tech
+Positions start at 0, so `x[0]` is the first and `x[-1]` the last. `x[1:3]` takes positions 1 and 2, and stops before 3. `x.append(9)` adds to the end and `len(x)` counts.
+
+The most useful pattern is the **accumulator**: start a variable before the loop, change it inside, use it after. A **list comprehension** builds a list in one line: `[s * 2 for s in scores if s > 50]`.
+%%flow
+total = 0 | Start before the loop
+Take next item | 12
+Update | total = 0 + 12
+Items left? | Yes, go round again
+Finish | Use total after the loop
+%%inside
+Starting from 0 makes sense once you see position as distance: the first item is 0 steps from the start. The list stores references to its values in one row of memory, so jumping to any position is instant. Inserting at the front is slow, because everything must shift.
+
+Two names can point to one list. After `b = a`, changing `b` also changes `a`. Use `a.copy()` when you want a separate one.
+%%predict
+scores = [40, 75, 90]
+total = 0
+for s in scores:
+    total = total + s
+print(total, len(scores), scores[-1])
+print([s + 5 for s in scores if s < 80])
+other = scores
+other.append(100)
+print(scores)
+%%task
+`hours` holds the hours worked on each day of a week. Work out, with a loop:
+
+- `total`: all hours together
+- `overtime`: only the hours above 8 in each day, added up
+- `long_days`: a list of the values above 8
+%%starter
+hours = [8, 9.5, 7, 11, 8, 4]
+
+total = 0
+overtime = 0
+long_days = []
+
+for h in hours:
+    pass  # replace this line
+
+print(total, overtime, long_days)
+%%check
+check(total == 47.5, "total is 47.5")
+check(overtime == 4.5, "overtime is 4.5 (1.5 + 3)")
+check(long_days == [9.5, 11], "long_days is [9.5, 11]")
+check("for" in _src, "you used a loop")
+%%solution
+hours = [8, 9.5, 7, 11, 8, 4]
+
+total = 0
+overtime = 0
+long_days = []
+
+for h in hours:
+    total = total + h
+    if h > 8:
+        overtime = overtime + (h - 8)
+        long_days.append(h)
+
+print(total, overtime, long_days)
+%%hints
+Replace pass with three jobs: always add to total, and two things only if h > 8.
+Overtime for one day is h - 8.
+%%real
+"Batch processing" is a loop: read 5,000 resumes, pull out the skills, save the result. What makes it professional is what happens when number 3,412 is broken. You will learn that in lesson 10.
+%%mistakes
+Setting `total = 0` inside the loop, which wipes it each time.
+Removing items from a list while looping over it. Some items get skipped.
+Going one past the end: a list of 5 has positions 0 to 4.
+%%bugtext
+This should return the largest number. It fails for a list of temperatures below zero. Fix it.
+%%bug
+def largest(numbers):
+    best = 0
+    for n in numbers:
+        if n > best:
+            best = n
+    return best
+
+print(largest([-5, -2, -9]))
+%%bugcheck
+check(largest([-5, -2, -9]) == -2, "largest of -5, -2, -9 is -2")
+check(largest([3, 8, 1]) == 8, "still right for positive numbers")
+check(largest([4]) == 4, "works for one number")
+%%bugfix
+def largest(numbers):
+    best = numbers[0]
+    for n in numbers:
+        if n > best:
+            best = n
+    return best
+
+print(largest([-5, -2, -9]))
+%%quiz
+? `x = [10, 20, 30, 40]`. What is `x[1:3]`?
+- [10, 20, 30]
++ [20, 30]
+- [20, 30, 40]
+! Start at position 1 and stop before position 3.
+? Where should `total = 0` go?
++ Before the loop
+- First line inside the loop
+- After the loop
+! It must be set once, before anything is added.
+? `b = a` for a list, then `b.append(1)`. What happens to a?
+- Nothing
++ It also shows the new item
+- It becomes empty
+! Both names point to the same list.
+%%explain
+Explain the accumulator pattern using a real example from your own work.
+%%rubric
+Start value before the loop; updated once per item; used after; example is a real accumulation.
+%%challenge
+Given a list, find the second largest value with a single loop and without sorting.
+%%research
+Loops in Python are slow, so AI libraries hand whole tables to fast compiled code or to a GPU, which is called vectorising. Open question: can compilers turn ordinary loops into GPU programs well enough that nobody has to think about it?
+%%notes
+Positions start at 0. Slices stop before the end.
+Start, update, use: the accumulator.
+b = a copies the label, not the list.
+%%read
+Data structures in the Python tutorial | https://docs.python.org/3/tutorial/datastructures.html
+
+@@ f8 | lesson | Functions and your first tests | 50
+%%why
+A function is a promise: give me this, and I return that. Tests check the promise. These two ideas together are most of what separates engineering from tinkering, and later they are how you control AI-written code.
+%%simple
+A **function** is a named set of steps. You define it once with `def` and use it many times. Values go in as **parameters**. One result comes out with `return`.
+%%analogy
+A mixer-grinder. Put things in the top, press a button, get chutney. You do not need to open the motor each time. But you do check that it works before the guests arrive. That check is a test.
+%%tech
+`def name(a, b=10):` makes a function where `b` has a default. `return` hands back a value and stops the function. A function without `return` gives back `None`.
+
+`assert condition, "message"` does nothing if the condition is true and stops the program if it is false. A test is a few asserts about cases you already know the answer to: a normal case, an edge case, and a bad case.
+%%flow
+Call | net_pay(50000, 10)
+Parameters | gross = 50000, tax = 10
+Body runs | In its own private space
+return | 45000 goes back
+Space is cleared | Local names vanish
+%%inside
+Each call gets its own small private workspace called a **frame**. Names made inside are **local** and disappear afterwards. That is why two functions can both use a variable called `total` without a fight.
+
+`print` shows something to a person. `return` gives something to the program. Beginners mix these up, and then wonder why the next calculation receives `None`.
+%%predict
+def add(a, b):
+    print(a + b)
+
+def multiply(a, b=2):
+    return a * b
+    print("never shown")
+
+x = add(2, 3)
+y = multiply(5)
+print(x, y)
+%%task
+Write `net_pay(gross, tax_percent=10)`. It returns the pay after tax, rounded to 2 decimals.
+
+If gross is negative, or tax_percent is not between 0 and 100, it must `raise ValueError("bad input")`. Then add at least two asserts of your own under it.
+%%starter
+def net_pay(gross, tax_percent=10):
+    pass
+
+print(net_pay(50000))
+%%check
+check(net_pay(50000) == 45000, "default tax: 50000 gives 45000")
+check(net_pay(1000, 0) == 1000, "0% tax changes nothing")
+check(net_pay(999.99, 18) == 819.99, "999.99 at 18% gives 819.99")
+def _bad(*a):
+    try:
+        net_pay(*a)
+    except ValueError:
+        return True
+    return False
+check(_bad(-1), "negative gross raises ValueError")
+check(_bad(100, 101), "tax above 100 raises ValueError")
+check(_src.count("assert") >= 2, "you wrote at least two asserts")
+%%solution
+def net_pay(gross, tax_percent=10):
+    if gross < 0 or not 0 <= tax_percent <= 100:
+        raise ValueError("bad input")
+    return round(gross * (1 - tax_percent / 100), 2)
+
+assert net_pay(50000) == 45000
+assert net_pay(1000, 100) == 0
+
+print(net_pay(50000))
+%%hints
+Check the bad cases first and raise. Then return the normal answer.
+Pay after tax is gross * (1 - tax_percent / 100). Use round(value, 2).
+%%real
+Professional teams write the test first and ask a coding agent to make it pass. The test is the specification. If you cannot write the test, you have not yet decided what you want.
+%%mistakes
+Using print where return is needed.
+Testing only the happy case.
+Using a list as a default value, as in `def f(x=[])`. The same list is shared by every call.
+%%bugtext
+This function collects names. Each call should start fresh, but old names keep returning. Fix it.
+%%bug
+def collect(name, names=[]):
+    names.append(name)
+    return names
+
+print(collect("Asha"))
+print(collect("Ravi"))
+%%bugcheck
+check(collect("Asha") == ["Asha"], "first call gives only Asha")
+check(collect("Ravi") == ["Ravi"], "second call gives only Ravi")
+check(collect("Meena", ["Asha"]) == ["Asha", "Meena"], "a list that is passed in is still used")
+%%bugfix
+def collect(name, names=None):
+    if names is None:
+        names = []
+    names.append(name)
+    return names
+
+print(collect("Asha"))
+print(collect("Ravi"))
+%%quiz
+? A function has no return. What does calling it give?
+- 0
++ None
+- An error
+! Python returns None when nothing is returned.
+? Which test is most valuable for a discount function?
+- 10% of 100
+- 10% of 200
++ 100% of 50, and -5%
+! Edges and bad input find mistakes that ordinary cases hide.
+? Why keep functions small?
++ Each one can be understood and tested alone
+- Python runs short functions faster
+- It uses less storage
+! Small promises are easy to check.
+%%explain
+Explain the difference between print and return, with a situation where mixing them causes a bug.
+%%rubric
+print is for people, return for the program; the caller gets None if only printing; realistic bug example.
+%%challenge
+Write a function `bmi_band(weight, height)` and list the edge cases before you write a single line of it.
+%%research
+Property-based testing asks a computer to invent hundreds of inputs and check a rule such as "net pay is never above gross". It often finds cases people never imagine. Open question: how do you test a function whose right answer nobody knows, such as a summary?
+%%notes
+Parameters in, return out.
+Normal case, edge case, bad case.
+Never use a list as a default value.
+%%read
+Defining functions | https://docs.python.org/3/tutorial/controlflow.html#defining-functions
+
+@@ f9 | lesson | Dictionaries and JSON | 50
+%%why
+Almost every AI service speaks JSON. A model's reply, a tool call, an n8n item and a web form are all the same shape: names with values. In Python that shape is a dictionary.
+%%simple
+A list finds things by position. A **dictionary** finds things by name. `member = {"name": "Asha", "city": "Vizag"}` lets you ask for `member["city"]`. **JSON** is the same idea written as plain text, so that any language can read it.
+%%analogy
+A phone's contact list. You do not remember that Amma is contact number 17. You look up "Amma" and get the number. The name is the **key** and the number is the **value**.
+%%tech
+`d["key"]` fails with `KeyError` if the key is missing. `d.get("key", 0)` returns 0 in that case. Loop over pairs with `for k, v in d.items():`.
+
+`json.loads(text)` turns JSON text into Python. `json.dumps(obj)` goes the other way. In JSON, `true`, `false` and `null` become `True`, `False` and `None`. Add `ensure_ascii=False` to keep Telugu and Hindi readable.
+%%flow
+JSON text | {"name": "Asha"}
+json.loads | Text becomes objects
+Dictionary | d["name"]
+Your code | Changes or counts
+json.dumps | Objects become text again
+%%inside
+A dictionary turns each key into a number with a **hash function** and uses that number to choose where to store the value. To look up, it repeats the sum and goes straight there. That is why finding one name among ten lakh takes about the same time as among ten. Checking a list means walking past everyone.
+
+This is also why keys must be unchangeable: if a key could change, its hash would point to the wrong place.
+%%predict
+import json
+text = '{"name": "Asha", "skills": ["SQL", "Python"], "active": true}'
+d = json.loads(text)
+print(d["skills"][1], d["active"])
+print(d.get("city", "unknown"))
+counts = {}
+for ch in "banana":
+    counts[ch] = counts.get(ch, 0) + 1
+print(counts)
+%%task
+`raw` is the reply from a members API. Build:
+
+- `by_city`: a dictionary of city to number of **active** members
+- `emails`: a list of the emails that exist, in order
+
+One record has no email and one has no city. Count a missing city as `"unknown"`.
+%%starter
+import json
+
+raw = '''[
+ {"name": "Asha",  "city": "Vizag",     "active": true,  "email": "asha@example.com"},
+ {"name": "Ravi",  "city": "Hyderabad", "active": true},
+ {"name": "Meena", "city": "Vizag",     "active": false, "email": "meena@example.com"},
+ {"name": "John",  "active": true,      "email": "john@example.com"},
+ {"name": "Sana",  "city": "Vizag",     "active": true,  "email": "sana@example.com"}
+]'''
+
+members = json.loads(raw)
+by_city = {}
+emails = []
+
+print(by_city)
+print(emails)
+%%check
+check(by_city == {"Vizag": 2, "Hyderabad": 1, "unknown": 1}, "by_city counts active members only, with unknown for a missing city")
+check(emails == ["asha@example.com", "meena@example.com", "john@example.com", "sana@example.com"], "emails has the four that exist")
+%%solution
+import json
+
+raw = '''[
+ {"name": "Asha",  "city": "Vizag",     "active": true,  "email": "asha@example.com"},
+ {"name": "Ravi",  "city": "Hyderabad", "active": true},
+ {"name": "Meena", "city": "Vizag",     "active": false, "email": "meena@example.com"},
+ {"name": "John",  "active": true,      "email": "john@example.com"},
+ {"name": "Sana",  "city": "Vizag",     "active": true,  "email": "sana@example.com"}
+]'''
+
+members = json.loads(raw)
+by_city = {}
+emails = []
+
+for m in members:
+    if m["active"]:
+        city = m.get("city", "unknown")
+        by_city[city] = by_city.get(city, 0) + 1
+    if "email" in m:
+        emails.append(m["email"])
+
+print(by_city)
+print(emails)
+%%hints
+Loop with for m in members. Each m is a dictionary.
+Counting pattern: d[k] = d.get(k, 0) + 1
+Test for the email with: if "email" in m
+%%real
+When a model "calls a tool", it only writes JSON such as `{"tool": "get_weather", "city": "Vizag"}`. Your code reads the dictionary and decides whether to act. The model never touches anything by itself.
+%%mistakes
+Trusting that every record has every key. Real data never does.
+Putting a comma after the last item in JSON. Python allows it, JSON does not.
+Using `eval` to read JSON. It would run any code hidden in the text.
+%%bugtext
+This counts words, but it crashes on the first one. Fix it without changing the last line.
+%%bug
+def word_counts(text):
+    counts = {}
+    for word in text.lower().split():
+        counts[word] = counts[word] + 1
+    return counts
+
+print(word_counts("the cat and the dog"))
+%%bugcheck
+check(word_counts("the cat and the dog") == {"the": 2, "cat": 1, "and": 1, "dog": 1}, "counts each word")
+check(word_counts("") == {}, "empty text gives an empty dictionary")
+check(word_counts("Hi hi HI") == {"hi": 3}, "capital letters do not matter")
+%%bugfix
+def word_counts(text):
+    counts = {}
+    for word in text.lower().split():
+        counts[word] = counts.get(word, 0) + 1
+    return counts
+
+print(word_counts("the cat and the dog"))
+%%quiz
+? `d = {"a": 1}`. What does `d.get("b")` return?
+- An error
++ None
+- 0
+! get returns None unless you give another default. d["b"] would raise KeyError.
+? What is JSON?
+- A programming language
+- A database
++ A text format for structured data
+! It is only text, which is why every language can use it.
+? Why is lookup by key fast?
++ A hash tells Python where to look
+- Dictionaries are kept sorted
+- They are stored on the GPU
+! The hash gives the place directly, so size hardly matters.
+%%explain
+You have 50,000 members and must check many emails. Explain why a dictionary beats a list.
+%%rubric
+List must be scanned; dictionary uses hash to go straight to the place; difference grows with size.
+%%challenge
+Given a list of (name, team) pairs, build a dictionary of team to list of names.
+%%research
+Getting a model to always produce valid JSON was once done by asking politely. Now the sampler can be limited to characters that keep the JSON valid, which is called constrained decoding. Open question: does forcing the form ever harm the quality of the content?
+%%notes
+d["k"] fails if missing, d.get("k", default) does not.
+Count with d.get(k, 0) + 1.
+loads reads text, dumps writes text.
+%%read
+The json module | https://docs.python.org/3/library/json.html
+
+@@ f10 | lesson | Errors and calm debugging | 50
+%%why
+Professionals do not make fewer mistakes. They find them faster. Debugging is the skill that turns "I followed the tutorial" into "I can build things".
+%%simple
+When Python cannot continue, it stops and prints a **traceback**: the path it took and what went wrong. Read the **last line first**. It names the problem. Then look one step up for the line number.
+%%analogy
+A doctor does not give every medicine at once. He asks, checks one thing, and rules it out. Changing five lines and running again is taking five medicines. If it works, you do not know why. If it does not, you are worse off.
+%%tech
+Common names: `NameError` (no such name), `TypeError` (wrong kind of value), `ValueError` (right kind, bad content), `KeyError` (missing key), `IndexError` (past the end), `ZeroDivisionError`.
+
+`try:` runs risky lines. `except ValueError:` handles that one problem. Always name the error you expect. A bare `except:` hides every other mistake too.
+%%flow
+Reproduce | Make it fail every time
+Read | Last line of the traceback
+Shrink | Smallest input that still fails
+Guess | One cause you can test
+Change one thing | Run again
+Add a test | So it never returns
+%%inside
+When a function raises an error, Python leaves it at once and looks in the caller for a matching `except`. If there is none, it goes to that function's caller, and so on. This is called unwinding the stack. The traceback is the list of functions it passed through.
+
+The hardest bugs give no error, only a wrong answer. For those, print the values halfway through. If they are right there, the fault is after. If they are wrong, it is before. Repeat, and each check halves the search.
+%%predict
+def read_age(text):
+    try:
+        age = int(text)
+    except ValueError:
+        return "not a number"
+    if age < 0:
+        return "impossible"
+    return age
+
+print(read_age("42"))
+print(read_age("forty"))
+print(read_age("-3"))
+%%task
+`rows` came from a messy file. Write `load(rows)`. It returns two lists:
+
+- `good`: numbers as floats
+- `bad`: pairs of (row position, original text) for rows that could not be read
+
+It must never crash, and it must never silently lose a row. Text such as `" 12 "` and `"1,200"` is fine.
+%%starter
+rows = ["12", " 7.5 ", "abc", "1,200", "", None, "9"]
+
+def load(rows):
+    good = []
+    bad = []
+
+    return good, bad
+
+print(load(rows))
+%%check
+_g, _b = load(["12", " 7.5 ", "abc", "1,200", "", None, "9"])
+check(_g == [12.0, 7.5, 1200.0, 9.0], "good is [12.0, 7.5, 1200.0, 9.0]")
+check(_b == [(2, "abc"), (4, ""), (5, None)], "bad records position and original value")
+check(len(_g) + len(_b) == 7, "no row was lost")
+check("except:" not in _src.replace(" ", ""), "no bare except")
+%%solution
+rows = ["12", " 7.5 ", "abc", "1,200", "", None, "9"]
+
+def load(rows):
+    good = []
+    bad = []
+    for i, text in enumerate(rows):
+        try:
+            good.append(float(text.replace(",", "")))
+        except (ValueError, AttributeError):
+            bad.append((i, text))
+    return good, bad
+
+print(load(rows))
+%%hints
+enumerate(rows) gives the position and the value together.
+float(" 7.5 ") already ignores spaces. Remove the comma with replace.
+None has no replace, so it raises AttributeError. Name both errors in brackets.
+%%real
+The rule you just followed, "never crash and never lose a row silently", is the difference between a demo and a system that a finance team will trust.
+%%mistakes
+`except: pass`, which hides the evidence.
+Fixing the symptom. If the age is None, ask why, and do not just skip it.
+Pasting an error into an AI tool without reading it first. You lose the practice, and you cannot tell whether the answer is right.
+%%bugtext
+No error here, only a wrong answer. The average of 10, 20 and 30 should be 20. Find the fault by printing values inside the loop.
+%%bug
+def average(numbers):
+    total = 0
+    count = 0
+    for n in numbers:
+        total += n
+        count += 1
+        result = total / count
+        total = 0
+    return result
+
+print(average([10, 20, 30]))
+%%bugcheck
+check(average([10, 20, 30]) == 20, "average of 10, 20, 30 is 20")
+check(average([5]) == 5, "one number works")
+check(average([1, 2, 3, 4]) == 2.5, "four numbers work")
+%%bugfix
+def average(numbers):
+    total = 0
+    count = 0
+    for n in numbers:
+        total += n
+        count += 1
+    return total / count
+
+print(average([10, 20, 30]))
+%%quiz
+? Which part of a traceback do you read first?
+- The first line
++ The last line
+- The longest line
+! The last line names the error. The lines above show the way there.
+? `int("12.5")` raises
+- TypeError
++ ValueError
+- KeyError
+! Text is an acceptable kind of input, but this content is not a whole number.
+? Why is `except: pass` dangerous?
++ It hides faults you did not expect
+- It is slow
+- It only works in old versions
+! The program carries on with wrong data and no evidence.
+%%explain
+Describe how you would find a bug in a 200-line program that gives a wrong total and no error.
+%%rubric
+Reproduce with small input; check values halfway and halve the search; change one thing at a time; add a test after.
+%%challenge
+Take any program from the earlier lessons, break it in one place, wait a day, then time yourself finding it.
+%%research
+Researchers study automatic program repair, where a tool proposes a fix that passes the tests. A fix can pass every test and still be wrong. Open question: how do we judge a repair when the tests themselves are incomplete?
+%%notes
+Last line first.
+One change at a time.
+Catch only the error you expect, and record what you skipped.
+%%read
+Errors and exceptions | https://docs.python.org/3/tutorial/errors.html
+
+@@ b1 | boss | Boss battle: the broken payroll | 90
+%%simple
+It is the 28th. Salaries go out tomorrow. The person who wrote this program has left. It runs without an error, and the numbers are wrong. There are **more than five faults**. Find them by testing, not by staring.
+%%rules
+- `hours` over 160 in a month are overtime, paid at 1.5 times the rate. Exactly 160 is not overtime.
+- A bonus of 5% of total pay goes to people with a rating of 4 **or more**.
+- Hours can arrive as text. A person whose hours cannot be read must appear in `problems`, not in `paid`.
+- A missing rating counts as 0.
+- Every call must start fresh.
+%%task
+Fix `run_payroll(people)`. It returns a dictionary: `{"paid": {name: amount}, "problems": [names], "total": number}`. Amounts are rounded to 2 decimals.
+%%starter
+def run_payroll(people, paid={}, problems=[]):
+    total = 0
+    for p in people:
+        try:
+            hours = int(p["hours"])
+            rate = p["rate"]
+            if hours >= 160:
+                pay = hours * rate * 1.5
+            else:
+                pay = hours * rate
+            if p["rating"] > 4:
+                pay = pay * 1.05
+            paid[p["name"]] = round(pay, 2)
+            total = pay
+        except:
+            pass
+    return {"paid": paid, "problems": problems, "total": round(total, 2)}
+
+staff = [
+    {"name": "Asha", "hours": 170, "rate": 200, "rating": 4},
+    {"name": "Ravi", "hours": "160", "rate": 100, "rating": 3},
+    {"name": "Meena", "hours": "one sixty", "rate": 150, "rating": 5},
+    {"name": "John", "hours": "82.5", "rate": 100},
+]
+print(run_payroll(staff))
+%%check
+_r = run_payroll([{"name": "A", "hours": 170, "rate": 200, "rating": 4}, {"name": "R", "hours": "160", "rate": 100, "rating": 3}, {"name": "M", "hours": "one sixty", "rate": 150, "rating": 5}, {"name": "J", "hours": "82.5", "rate": 100}])
+check(_r["paid"].get("R") == 16000, "exactly 160 hours is not overtime")
+check(_r["paid"].get("A") == 36750, "only the hours above 160 are paid at 1.5, and a rating of 4 earns the bonus")
+check(_r["paid"].get("J") == 8250, "half hours work and a missing rating is 0")
+check(_r["problems"] == ["M"] and "M" not in _r["paid"], "unreadable hours go to problems")
+check(_r["total"] == 61000, "total is the sum of everybody's pay")
+_r2 = run_payroll([{"name": "Z", "hours": 1, "rate": 1, "rating": 0}])
+check(_r2 == {"paid": {"Z": 1}, "problems": [], "total": 1}, "a second run starts fresh")
+%%solution
+def run_payroll(people):
+    paid = {}
+    problems = []
+    total = 0
+    for p in people:
+        try:
+            hours = float(p["hours"])
+        except (ValueError, TypeError):
+            problems.append(p["name"])
+            continue
+        overtime = max(0, hours - 160)
+        pay = (hours - overtime) * p["rate"] + overtime * p["rate"] * 1.5
+        if p.get("rating", 0) >= 4:
+            pay = pay * 1.05
+        paid[p["name"]] = round(pay, 2)
+        total += pay
+    return {"paid": paid, "problems": problems, "total": round(total, 2)}
+%%hints
+Work out Asha's pay by hand first: 160 × 200 + 10 × 200 × 1.5, then the bonus.
+Two faults are in the first line. Look back at lesson 8.
+The bare except hides two different problems. Remove it and read what Python tells you.
+%%explain
+Viva: which of the faults would have been hardest to notice in real life, and what test would have caught it on day one?
+%%rubric
+Picks a silent fault with a reason; proposes a concrete test with input and expected output.

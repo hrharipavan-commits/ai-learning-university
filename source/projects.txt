@@ -1,0 +1,36 @@
+1|Beginner|3|Salary and tax-free calculator|A command-line calculator with tested functions and clear errors|All 12 supplied tests pass and bad input never crashes it
+2|Beginner|3,1|Personal knowledge organiser|Save, tag and search notes in SQLite|Finds the right note for 18 of 20 searches
+3|Beginner|4|Rule-based help desk|Answers HR policy questions with rules and says which rule fired|Every answer names its rule, unknown questions are refused
+4|Beginner|3|First API client|Fetches public data, handles failure and saves it|Survives a timeout, a 404 and bad JSON
+5|Beginner|27|Attendance analyst|SQL and charts on attendance data, with a one-page finding|A second person gets the same numbers
+6|Beginner|8|Prompt test bench|Runs prompts against fixed cases and keeps scores|Shows a before and after table on 20 cases
+7|Practitioner|29|ETL pipeline for a community database|Clean member lists from many files into one trusted table|Running it twice changes nothing
+8|Practitioner|27|Hiring funnel dashboard|Stage-by-stage conversion and time to hire|Every figure traces to a query
+9|Practitioner|8,18|Document summariser with checks|Summaries where each claim points to the source|At least 95% of claims supported on 30 documents
+10|Practitioner|11,21|Resume and job matcher|Skill matching with reasons, and a fairness check|Reports results by group and never auto-rejects
+11|Practitioner|11|Policy RAG assistant|Answers from documents with citations or refuses|17 of 20 test questions right, all refusals correct
+12|Practitioner|31|Multilingual assistant|Telugu, Hindi and English in one conversation|Tested by three native speakers with a written guide
+13|Practitioner|12|n8n event manager|Registration, reminders, check-in and follow-up|No duplicate message in a 500-person replay
+14|Practitioner|13|Browser robot|Collects permitted data from a site that has no API|Passes after a layout change
+15|Practitioner|17|Voice note to action list|Speech to tasks with owner and date|Word error rate reported per language
+16|Practitioner|3,8|Quiz generator|Questions from notes, checked before use|Under 5% wrong or unclear questions
+17|Practitioner|5,28|Attrition risk study|Honest model with a baseline and a harm review|Beats the baseline on unseen data, limits stated
+18|Advanced|30,14|Research assistant in LangGraph|Plans, searches, reads and cites with approval points|Resumes after a crash and every claim has a source
+19|Advanced|15|MCP server and client|Safe tools over an internal database|Blocks ten attack attempts
+20|Advanced|9,14|Agent with long-term memory|Remembers, corrects and forgets on request|Deleted facts never return
+21|Advanced|11,19|Enterprise knowledge assistant|Per-user permissions, freshness and audit|No document leaks across roles in 100 tests
+22|Advanced|13,18|Document processing platform|Invoices and forms with a human review queue|Zero silent errors on 100 files
+23|Advanced|32|Demand forecasting service|Forecasts with ranges and back-tests|Beats the seasonal baseline
+24|Advanced|17|Production voice agent|Phone-ready, multilingual, interruptible|First sound under 1.5 seconds for 95% of turns
+25|Advanced|18|Evaluation and tracing dashboard|Scores, cost and latency by release|Blocks a worse release automatically
+26|Advanced|16,21|Secure coding assistant|Works in a sandbox with approvals|No secret leaves in red-team tests
+27|Advanced|10|Mini agent harness|Permissions, hooks, budget, trace and resume|Survives 20 injected faults
+28|Professional|19|Full AI product|Accounts, payments, monitoring and support|Ten real users for one month
+29|Professional|20,7|Open-weight model service|Quantised, served, load-tested and priced|Published cost and quality comparison
+30|Professional|12,14,19|Enterprise automation platform|Workflows, agents, approvals and audit|A full process live with rollback
+31|Professional|19,23|Adaptive learning platform|Turns this course's engine into a multi-user product|Learning gain measured against a control group
+32|Professional|17,19|Voice tutor for Indian languages|Live spoken lessons that adapt|Learners improve on a before and after test
+33|Research|23|Reproduce a published experiment|Same method, honest result|Public code, one command to repeat
+34|Research|25|Quantum circuit simulator|Three to ten qubits, checked against Qiskit|Same probabilities within rounding error
+35|Research|22,24|Reward hacking study|Show, measure and reduce a loophole|Three seeds, ablation and limits
+36|Research|23|Independent research project|Your own question, paper and public data|Passes an outside reader's review
