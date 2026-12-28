@@ -24,7 +24,7 @@ def data():
     while len(done)<33:
         r=[s['n'] for s in S if s['n'] not in done and all(i in done for i in s['pre'])];assert r,'cycle';done|=set(r)
     ids={l['id'] for l in L};used=[l['id'] for s in S for l in s['lessons'] if 'id' in l]
-    assert set(used)=={i for i in ids if i[0]!='b'} and len(used)==24
+    assert set(used)=={i for i in ids if i[0]!='b'} and len(used)==len(set(used))
     T={l['id']:l['title'] for l in L}
     for s in S:
         for l in s['lessons']:

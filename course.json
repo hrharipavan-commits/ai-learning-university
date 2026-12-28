@@ -33,11 +33,13 @@
 },
 {
 "t": "Databases: why not just use files",
-"can": "design three linked tables on paper and in SQLite"
+"can": "design three linked tables on paper and in SQLite",
+"id": "g2"
 },
 {
 "t": "Git: commits, branches and merge conflicts",
-"can": "recover lost work and resolve a conflict calmly"
+"can": "recover lost work and resolve a conflict calmly",
+"id": "g1"
 },
 {
 "t": "GitHub: pull requests, issues and open-source licences",
@@ -89,7 +91,8 @@
 },
 {
 "t": "Probability: chance, conditions and Bayes' rule",
-"can": "explain why a 99% accurate test can still mislead"
+"can": "explain why a 99% accurate test can still mislead",
+"id": "g6"
 },
 {
 "t": "Distributions, sampling and the central limit idea",
@@ -105,7 +108,8 @@
 },
 {
 "t": "Matrices as machines that transform vectors",
-"can": "multiply matrices by hand and in code"
+"can": "multiply matrices by hand and in code",
+"id": "g7"
 },
 {
 "t": "Eigenvectors, rank and SVD",
@@ -180,11 +184,13 @@
 },
 {
 "t": "Object-oriented programming",
-"can": "model a real thing with state and behaviour"
+"can": "model a real thing with state and behaviour",
+"id": "g3"
 },
 {
 "t": "Data structures and Big-O",
-"can": "choose the structure that keeps a program fast"
+"can": "choose the structure that keeps a program fast",
+"id": "g4"
 },
 {
 "t": "Recursion, sorting and searching",
@@ -192,7 +198,8 @@
 },
 {
 "t": "Calling and designing APIs",
-"can": "build and document a small service with FastAPI"
+"can": "build and document a small service with FastAPI",
+"id": "g5"
 },
 {
 "t": "Asynchronous programming",
@@ -1603,7 +1610,8 @@
 },
 {
 "t": "SQL window functions",
-"can": "rank, compare with last month, running totals"
+"can": "rank, compare with last month, running totals",
+"id": "g8"
 },
 {
 "t": "Dates, cohorts and retention",
@@ -5225,6 +5233,863 @@
 "explain": "Viva: your secret filter still fails against a clever attacker. Give one way around it, and say which other layer would still help.",
 "rubric": "Gives a real bypass (encoding, translation, splitting across messages, paraphrase); names another layer such as address allow-list, approval, least access to data in the first place.",
 "term": 3,
+"nchecks": {
+"check": 11
+}
+},
+{
+"id": "g1",
+"kind": "lesson",
+"title": "Git: commits, branches and merge conflicts",
+"mins": 55,
+"why": "Git lets you experiment without fear. Every software team uses it, and AI coding agents work through it. If you can read history and settle a conflict, you can work with anybody.",
+"simple": "A **commit** is a saved picture of your whole project with a message. A **branch** is a movable name that points to a commit. **Merging** joins two lines of work.",
+"analogy": "Saving a game before a hard level. If you lose, go back to the save. A branch is a second save file where a friend tries another route.",
+"tech": "The daily loop: `git status`, `git add file`, `git commit -m \"why\"`, `git push`. New work: `git switch -c my-idea`. Undo a published commit safely with `git revert`, which adds a new commit that cancels it.\n\nA **conflict** appears when both sides changed the same lines. Git asks a person, because it cannot know which one is right.",
+"flow": [
+[
+"Edit",
+"Change files"
+],
+[
+"Stage",
+"Choose what to save"
+],
+[
+"Commit",
+"Picture + message"
+],
+[
+"Push",
+"Share it"
+],
+[
+"Merge",
+"Join the work"
+]
+],
+"inside": "Git names each object by a **hash** of its content. Change one letter and the name changes, so history cannot be altered silently. A commit stores the hash of its files and of its parent, which makes a chain.\n\nTo merge, Git finds the common ancestor, called the **base**, and compares three versions. If only one side changed a line, that change wins. If both changed it differently, that is a conflict.",
+"predict": "import hashlib\ndef name(text):\n    return hashlib.sha1(text.encode()).hexdigest()[:7]\nprint(name(\"hello\") == name(\"hello\"))\nprint(name(\"hello\") == name(\"Hello\"))",
+"task": "Write `merge(base, ours, theirs)`. Each is a dictionary of file name to content. A missing name means that the file does not exist. Return `(merged, conflicts)`.\n\n- Both sides equal: keep that. Only one side changed from base: take the changed one.\n- Both changed differently: add the name to `conflicts` and leave it out of `merged`.\n- A deletion is a change too. `conflicts` is a sorted list.",
+"starter": "def merge(base, ours, theirs):\n    merged = {}\n    conflicts = []\n\n    return merged, conflicts\n\nprint(merge({\"a\": \"1\"}, {\"a\": \"2\"}, {\"a\": \"1\", \"b\": \"new\"}))",
+"check": "check(merge({\"a\": \"1\"}, {\"a\": \"2\"}, {\"a\": \"1\", \"b\": \"n\"}) == ({\"a\": \"2\", \"b\": \"n\"}, []), \"one-sided changes are combined\")\ncheck(merge({\"a\": \"1\"}, {\"a\": \"2\"}, {\"a\": \"3\"}) == ({}, [\"a\"]), \"two different edits conflict\")\ncheck(merge({\"a\": \"1\"}, {\"a\": \"2\"}, {\"a\": \"2\"}) == ({\"a\": \"2\"}, []), \"the same edit on both sides is fine\")\ncheck(merge({\"a\": \"1\", \"b\": \"1\"}, {\"b\": \"1\"}, {\"a\": \"1\", \"b\": \"1\"}) == ({\"b\": \"1\"}, []), \"a deletion on one side is respected\")\ncheck(merge({\"a\": \"1\"}, {}, {\"a\": \"9\"}) == ({}, [\"a\"]), \"deleted here and edited there is a conflict\")",
+"solution": "def merge(base, ours, theirs):\n    merged = {}\n    conflicts = []\n    for name in sorted(set(base) | set(ours) | set(theirs)):\n        b, o, t = base.get(name), ours.get(name), theirs.get(name)\n        if o == t or t == b:\n            result = o\n        elif o == b:\n            result = t\n        else:\n            conflicts.append(name)\n            continue\n        if result is not None:\n            merged[name] = result\n    return merged, conflicts\n\nprint(merge({\"a\": \"1\"}, {\"a\": \"2\"}, {\"a\": \"1\", \"b\": \"new\"}))",
+"hints": [
+"Loop over every name found in any of the three. Use .get(name), which gives None for a missing file.",
+"Three questions in order: are both sides equal, did only we change it, did only they change it?"
+],
+"real": "Teams use a **pull request**: push a branch, let tests run, a colleague reviews, then merge. Many small ones are safer than one huge one.",
+"mistakes": [
+"Committing passwords or keys. Deleting the file later does not remove it from history. Replace the key.",
+"Messages such as \"update\". Say why.",
+"Force-pushing a branch that others use."
+],
+"bugtext": "This history should list commits from newest to oldest. It never stops when it reaches the first one. Fix it.",
+"bug": "commits = {\"c3\": \"c2\", \"c2\": \"c1\", \"c1\": None}\n\ndef log(head, limit=50):\n    out = []\n    while len(out) < limit:\n        out.append(head)\n        head = commits.get(head)\n    return out\n\nprint(log(\"c3\")[:5])",
+"bugcheck": "check(log(\"c3\") == [\"c3\", \"c2\", \"c1\"], \"stops after the first commit\")\ncheck(log(\"c1\") == [\"c1\"], \"a single commit works\")\ncheck(log(\"c3\", 2) == [\"c3\", \"c2\"], \"the limit still works\")",
+"bugfix": "commits = {\"c3\": \"c2\", \"c2\": \"c1\", \"c1\": None}\n\ndef log(head, limit=50):\n    out = []\n    while head is not None and len(out) < limit:\n        out.append(head)\n        head = commits.get(head)\n    return out\n\nprint(log(\"c3\"))",
+"quiz": [
+{
+"q": "What is a branch?",
+"o": [
+"A full copy of the project",
+"A movable name pointing to a commit",
+"A backup on GitHub"
+],
+"c": 1,
+"why": "That is why making one is instant."
+},
+{
+"q": "You pushed a key by mistake and deleted it in the next commit. Now?",
+"o": [
+"It is safe",
+"Replace the key at once, because it is still in history",
+"Rename the repository"
+],
+"c": 1,
+"why": "Anyone can read old commits."
+},
+{
+"q": "When does Git report a conflict?",
+"o": [
+"When both sides changed the same part differently",
+"Whenever two people work together",
+"When a file is large"
+],
+"c": 0,
+"why": "One-sided changes merge by themselves."
+}
+],
+"explain": "Explain a merge conflict using two people editing the same wedding invitation.",
+"rubric": "Same original; both changed the same part; a person must choose; changes in different parts combine easily.",
+"challenge": "On your computer, make a conflict on purpose with two branches, then settle it.",
+"research": "Merging lines of text ignores meaning: two clean changes can still break a program together. Tools that merge by program structure exist, but are not standard. Open question: how should many AI agents work on one codebase at once?",
+"notes": [
+"Commit = picture, branch = name, merge = three-way comparison.",
+"Revert what is public.",
+"Never commit secrets."
+],
+"read": [
+[
+"Git's own reference",
+"https://git-scm.com/docs"
+]
+],
+"term": 4,
+"predict_out": "True\nFalse",
+"nchecks": {
+"check": 5,
+"bugcheck": 3
+}
+},
+{
+"id": "g2",
+"kind": "lesson",
+"title": "Databases: why not just use files",
+"mins": 55,
+"why": "A spreadsheet works until two people edit it, a name is spelt three ways, or the power fails halfway. Databases were built for these three problems.",
+"simple": "A **database** keeps data in linked tables and refuses data that breaks your rules. Each fact is stored **once**. If Asha changes her phone number, you change one row.",
+"analogy": "A library does not write the author's address inside every book. It keeps one card for each author, and the books point to the card.",
+"tech": "A **primary key** identifies a row. A **foreign key** points to a row in another table. **Constraints** are rules: `NOT NULL`, `UNIQUE`, `CHECK (seats > 0)`.\n\nThree shapes of relation: one to one, one to many (a city has many members), and many to many (members and events), which needs a table in between.",
+"flow": [
+[
+"Members",
+"One row each"
+],
+[
+"Bookings",
+"member_id + event_id"
+],
+[
+"Events",
+"One row each"
+],
+[
+"Rules",
+"Bad rows are refused"
+]
+],
+"inside": "Storing each fact once is called **normalisation**. Data warehouses sometimes repeat facts on purpose to make reading faster. That is a trade, made knowingly.\n\nDatabases promise **ACID**: changes are atomic (all or nothing), consistent (rules hold), isolated (users do not see half-finished work) and durable (saved means saved).",
+"predict": "import sqlite3\ndb = sqlite3.connect(\":memory:\")\ndb.execute(\"CREATE TABLE events(id INTEGER PRIMARY KEY, seats INTEGER CHECK (seats > 0))\")\ndb.execute(\"INSERT INTO events VALUES (1, 50)\")\ntry:\n    db.execute(\"INSERT INTO events VALUES (2, -5)\")\nexcept sqlite3.IntegrityError as e:\n    print(\"refused\")\nprint(db.execute(\"SELECT COUNT(*) FROM events\").fetchone()[0])",
+"setup": "import sqlite3",
+"task": "Write `schema`, SQL that creates three tables:\n\n- `members`: `id` primary key, `email` that is required and unique\n- `events`: `id` primary key, `title` that is required, `seats` above 0\n- `bookings`: `member_id` and `event_id`, both required and pointing to their tables. The same person cannot book the same event twice.",
+"starter": "schema = \"\"\"\nCREATE TABLE members(id INTEGER, email TEXT);\nCREATE TABLE events(id INTEGER, title TEXT, seats INTEGER);\nCREATE TABLE bookings(member_id INTEGER, event_id INTEGER);\n\"\"\"\n\ndb = sqlite3.connect(\":memory:\")\ndb.execute(\"PRAGMA foreign_keys = ON\")\ndb.executescript(schema)\nprint(\"created\")",
+"check": "def _db():\n    d = sqlite3.connect(\":memory:\")\n    d.execute(\"PRAGMA foreign_keys = ON\")\n    d.executescript(schema)\n    d.execute(\"INSERT INTO members(id, email) VALUES (1, 'a@x'), (2, 'b@x')\")\n    d.execute(\"INSERT INTO events(id, title, seats) VALUES (1, 'Meetup', 50)\")\n    d.execute(\"INSERT INTO bookings(member_id, event_id) VALUES (1, 1)\")\n    return d\ndef _no(sql):\n    try:\n        _db().execute(sql)\n    except sqlite3.Error:\n        return True\n    return False\ncheck(_db().execute(\"SELECT COUNT(*) FROM bookings\").fetchone()[0] == 1, \"good data is accepted\")\ncheck(_no(\"INSERT INTO members(id, email) VALUES (3, 'a@x')\"), \"a repeated email is refused\")\ncheck(_no(\"INSERT INTO members(id, email) VALUES (3, NULL)\"), \"a missing email is refused\")\ncheck(_no(\"INSERT INTO events(id, title, seats) VALUES (2, 'X', 0)\"), \"zero seats are refused\")\ncheck(_no(\"INSERT INTO bookings(member_id, event_id) VALUES (9, 1)\"), \"a booking for an unknown member is refused\")\ncheck(_no(\"INSERT INTO bookings(member_id, event_id) VALUES (1, 1)\"), \"a double booking is refused\")\ncheck(not _no(\"INSERT INTO bookings(member_id, event_id) VALUES (2, 1)\"), \"a second person can book\")",
+"solution": "schema = \"\"\"\nCREATE TABLE members(\n    id INTEGER PRIMARY KEY,\n    email TEXT NOT NULL UNIQUE\n);\nCREATE TABLE events(\n    id INTEGER PRIMARY KEY,\n    title TEXT NOT NULL,\n    seats INTEGER NOT NULL CHECK (seats > 0)\n);\nCREATE TABLE bookings(\n    member_id INTEGER NOT NULL REFERENCES members(id),\n    event_id INTEGER NOT NULL REFERENCES events(id),\n    PRIMARY KEY (member_id, event_id)\n);\n\"\"\"\n\ndb = sqlite3.connect(\":memory:\")\ndb.execute(\"PRAGMA foreign_keys = ON\")\ndb.executescript(schema)\nprint(\"created\")",
+"hints": [
+"Rules go after the type: email TEXT NOT NULL UNIQUE",
+"A link looks like: member_id INTEGER NOT NULL REFERENCES members(id)",
+"Two columns together can be the key: PRIMARY KEY (member_id, event_id)"
+],
+"real": "A rule in the database protects you from every program that writes to it, including the one an intern runs at midnight.",
+"mistakes": [
+"Storing a list in one cell, such as \"Python, SQL, n8n\". Make a second table.",
+"Using a name or phone number as the key. Both change.",
+"Forgetting that SQLite checks foreign keys only after `PRAGMA foreign_keys = ON`."
+],
+"bugtext": "Money must never vanish. The transfer fails halfway, and Asha loses 100 while Ravi gets nothing. Make it all or nothing.",
+"bug": "db = sqlite3.connect(\":memory:\", isolation_level=None)\ndb.execute(\"CREATE TABLE acc(name TEXT PRIMARY KEY, money INTEGER CHECK (money >= 0))\")\ndb.execute(\"INSERT INTO acc VALUES ('Asha', 500), ('Ravi', 0)\")\n\ndef transfer(a, b, n, crash=False):\n    db.execute(\"UPDATE acc SET money = money - ? WHERE name = ?\", (n, a))\n    if crash:\n        raise RuntimeError(\"power cut\")\n    db.execute(\"UPDATE acc SET money = money + ? WHERE name = ?\", (n, b))\n\ntry:\n    transfer(\"Asha\", \"Ravi\", 100, crash=True)\nexcept RuntimeError:\n    pass\nprint(db.execute(\"SELECT * FROM acc\").fetchall())",
+"bugcheck": "check(dict(db.execute(\"SELECT * FROM acc\")) == {\"Asha\": 500, \"Ravi\": 0}, \"a crash changes nothing\")\ntransfer(\"Asha\", \"Ravi\", 100)\ncheck(dict(db.execute(\"SELECT * FROM acc\")) == {\"Asha\": 400, \"Ravi\": 100}, \"a normal transfer works\")",
+"bugfix": "db = sqlite3.connect(\":memory:\", isolation_level=None)\ndb.execute(\"CREATE TABLE acc(name TEXT PRIMARY KEY, money INTEGER CHECK (money >= 0))\")\ndb.execute(\"INSERT INTO acc VALUES ('Asha', 500), ('Ravi', 0)\")\n\ndef transfer(a, b, n, crash=False):\n    db.execute(\"BEGIN\")\n    try:\n        db.execute(\"UPDATE acc SET money = money - ? WHERE name = ?\", (n, a))\n        if crash:\n            raise RuntimeError(\"power cut\")\n        db.execute(\"UPDATE acc SET money = money + ? WHERE name = ?\", (n, b))\n        db.execute(\"COMMIT\")\n    except Exception:\n        db.execute(\"ROLLBACK\")\n        raise\n\ntry:\n    transfer(\"Asha\", \"Ravi\", 100, crash=True)\nexcept RuntimeError:\n    pass\nprint(db.execute(\"SELECT * FROM acc\").fetchall())",
+"quiz": [
+{
+"q": "Members and events are many to many. You need",
+"o": [
+"a list column in members",
+"a third table that links them",
+"one large table"
+],
+"c": 1,
+"why": "Each row of the link table is one booking."
+},
+{
+"q": "Where is the safest place for \"email must be unique\"?",
+"o": [
+"In the form",
+"In a comment",
+"In the database"
+],
+"c": 2,
+"why": "Every program must pass through it."
+},
+{
+"q": "\"Atomic\" means",
+"o": [
+"all of the change happens, or none of it",
+"very small",
+"very fast"
+],
+"c": 0,
+"why": "It protects you from half-finished work."
+}
+],
+"explain": "Explain to a shop owner why customer addresses should not be typed again on every order.",
+"rubric": "One fact in one place; copies disagree after a change; link by id; may mention keeping the address used for a past order.",
+"challenge": "Design tables for a college: students, courses, teachers, marks. Which relations are many to many?",
+"research": "Data spread over many machines cannot always be both fully consistent and always available when the network breaks. This is the CAP theorem. Open question: how do we give ordinary developers strong guarantees worldwide without long delays?",
+"notes": [
+"Each fact once.",
+"Rules belong in the database.",
+"Related changes go in one transaction."
+],
+"read": [
+[
+"Foreign keys in SQLite",
+"https://www.sqlite.org/foreignkeys.html"
+]
+],
+"term": 4,
+"predict_out": "refused\n1",
+"nchecks": {
+"check": 7,
+"bugcheck": 2
+}
+},
+{
+"id": "g3",
+"kind": "lesson",
+"title": "Object-oriented programming",
+"mins": 50,
+"why": "Libraries such as PyTorch, LangChain and scikit-learn are built from classes. You must be able to read them, and to know when a plain function is enough.",
+"simple": "A **class** is a plan. An **object** is a thing made from it. An object keeps its own data and has functions, called **methods**, that work on that data.",
+"analogy": "A class is the form for a bank account. Each customer's account is an object with its own balance. Deposit and withdraw are its methods.",
+"tech": "`__init__` runs when an object is made. `self` is the object being used. **Encapsulation** means that others change the data only through methods, so rules cannot be skipped. **Inheritance** makes a special version of a class. **Composition** puts one object inside another, and is often the simpler choice.",
+"flow": [
+[
+"Class",
+"Account"
+],
+[
+"Create",
+"a = Account(\"Asha\")"
+],
+[
+"Data",
+"a.balance"
+],
+[
+"Method",
+"a.deposit(500)"
+],
+[
+"Rule",
+"No negative balance"
+]
+],
+"inside": "`a.deposit(500)` is really `Account.deposit(a, 500)`. That is all `self` is. When you ask for `a.name`, Python looks in the object first, then in its class, then in the parent classes.",
+"predict": "class Counter:\n    def __init__(self):\n        self.n = 0\n    def add(self):\n        self.n += 1\n        return self\na, b = Counter(), Counter()\na.add().add()\nprint(a.n, b.n)",
+"task": "Write class `Event(title, seats)`.\n\n- `book(name)`: returns `\"booked\"`, `\"already booked\"`, or `\"waiting\"` when full. Waiting people keep their order.\n- `cancel(name)`: removes the person from either list. If a seat becomes free, the first waiting person gets it. An unknown name does nothing.\n- `booked` and `waiting` are lists of names.",
+"starter": "class Event:\n    def __init__(self, title, seats):\n        self.title = title\n        self.seats = seats\n        self.booked = []\n        self.waiting = []\n\n    def book(self, name):\n        pass\n\n    def cancel(self, name):\n        pass\n\ne = Event(\"Meetup\", 1)\nprint(e.book(\"Asha\"), e.book(\"Ravi\"))",
+"check": "_e = Event(\"M\", 2)\ncheck([_e.book(n) for n in [\"A\", \"B\", \"C\", \"D\", \"A\"]] == [\"booked\", \"booked\", \"waiting\", \"waiting\", \"already booked\"], \"books, then waits, and refuses a repeat\")\n_e.book(\"C\")\ncheck(_e.waiting == [\"C\", \"D\"], \"nobody waits twice\")\n_e.cancel(\"A\")\ncheck(_e.booked == [\"B\", \"C\"] and _e.waiting == [\"D\"], \"the first waiting person gets the seat\")\n_e.cancel(\"D\"); _e.cancel(\"nobody\")\ncheck(_e.waiting == [] and _e.booked == [\"B\", \"C\"], \"cancel works for waiting and unknown people\")\ncheck(Event(\"X\", 1).booked == [], \"a new event starts empty\")",
+"solution": "class Event:\n    def __init__(self, title, seats):\n        self.title = title\n        self.seats = seats\n        self.booked = []\n        self.waiting = []\n\n    def book(self, name):\n        if name in self.booked:\n            return \"already booked\"\n        if name in self.waiting:\n            return \"waiting\"\n        if len(self.booked) < self.seats:\n            self.booked.append(name)\n            return \"booked\"\n        self.waiting.append(name)\n        return \"waiting\"\n\n    def cancel(self, name):\n        if name in self.waiting:\n            self.waiting.remove(name)\n        elif name in self.booked:\n            self.booked.remove(name)\n            if self.waiting:\n                self.booked.append(self.waiting.pop(0))\n\ne = Event(\"Meetup\", 1)\nprint(e.book(\"Asha\"), e.book(\"Ravi\"))",
+"hints": [
+"Check the repeats first, then the free seat, then the waiting list.",
+"self.waiting.pop(0) removes and returns the first waiting person."
+],
+"real": "A machine learning model in scikit-learn is an object: `fit` stores what it learned, and `predict` uses it. The same shape for every model is what makes them easy to swap.",
+"mistakes": [
+"Making a class for something one function could do.",
+"Deep family trees of classes that nobody can follow.",
+"Changing data from outside and skipping the rules in the methods."
+],
+"bugtext": "Every team shares the same members. Each team should have its own list. Fix it.",
+"bug": "class Team:\n    members = []\n    def __init__(self, name):\n        self.name = name\n    def add(self, person):\n        self.members.append(person)\n\na, b = Team(\"A\"), Team(\"B\")\na.add(\"Asha\")\nprint(b.members)",
+"bugcheck": "_a, _b = Team(\"A\"), Team(\"B\")\n_a.add(\"Asha\")\ncheck(_a.members == [\"Asha\"] and _b.members == [], \"each team has its own list\")",
+"bugfix": "class Team:\n    def __init__(self, name):\n        self.name = name\n        self.members = []\n    def add(self, person):\n        self.members.append(person)\n\na, b = Team(\"A\"), Team(\"B\")\na.add(\"Asha\")\nprint(b.members)",
+"quiz": [
+{
+"q": "What is self?",
+"o": [
+"The class",
+"The object the method was called on",
+"A keyword that saves memory"
+],
+"c": 1,
+"why": "Python passes it in for you."
+},
+{
+"q": "Why change a balance only through methods?",
+"o": [
+"So that the rules are always applied",
+"Because it is faster",
+"Because Python demands it"
+],
+"c": 0,
+"why": "Python does not force you. It is a promise between people."
+},
+{
+"q": "A car has an engine. Best design?",
+"o": [
+"Car inherits from Engine",
+"Car contains an Engine object",
+"One class for both"
+],
+"c": 1,
+"why": "\"Has a\" suggests composition. \"Is a\" suggests inheritance."
+}
+],
+"explain": "Explain class and object using something in your kitchen.",
+"rubric": "Class is the plan or type; object is one real thing with its own state; methods are what it can do.",
+"challenge": "Add a price to each event and a method that returns the income, including half price for students.",
+"research": "Object-oriented design promised that code would be reused like bricks. Results were mixed, and many modern languages prefer composition. Open question: which designs help AI agents, as well as people, change code safely?",
+"notes": [
+"Class = plan, object = thing.",
+"self is the object.",
+"Prefer composition. Use a function when it is enough."
+],
+"read": [
+[
+"Classes in the Python tutorial",
+"https://docs.python.org/3/tutorial/classes.html"
+]
+],
+"term": 4,
+"predict_out": "2 0",
+"nchecks": {
+"check": 5,
+"bugcheck": 1
+}
+},
+{
+"id": "g4",
+"kind": "lesson",
+"title": "Data structures and Big-O",
+"mins": 55,
+"why": "Code that works for 100 rows can take days for a crore. Choosing the right structure is often worth more than a faster computer.",
+"simple": "**Big-O** describes how the work grows when the data grows. If double the data means double the work, that is O(n). If it means four times the work, that is O(n²). If it hardly changes, that is O(1) or O(log n).",
+"analogy": "Finding a name in a dictionary by opening the middle each time takes about 17 steps for a lakh of words. Reading from page one may take a lakh.",
+"tech": "List: position O(1), search O(n). Dictionary and set: search about O(1). Sorting: O(n log n). Two nested loops over the same data: usually O(n²).\n\nA **stack** is last in, first out, like plates. A **queue** is first in, first out, like a ticket line. Use `deque` for a queue, because `list.pop(0)` must shift everything.",
+"flow": [
+[
+"O(1)",
+"Dictionary lookup"
+],
+[
+"O(log n)",
+"Binary search"
+],
+[
+"O(n)",
+"One loop"
+],
+[
+"O(n log n)",
+"Sorting"
+],
+[
+"O(n²)",
+"Loop in a loop"
+]
+],
+"inside": "**Binary search** needs sorted data. Look at the middle, throw away the half that cannot contain the answer, repeat. Each step halves what is left, so a million items need about 20 steps.\n\nBig-O ignores fixed costs. For ten items, the simple way is often fastest. Measure before you improve.",
+"predict": "n, steps = 1_000_000, 0\nwhile n > 1:\n    n = n // 2\n    steps += 1\nprint(steps)\nprint(1000 * 1000, \"steps for a loop in a loop over 1000\")",
+"task": "- `find(items, x)`: binary search in a sorted list. Return the position, or -1. Do not use `in`, `index` or a loop over every item.\n- `has_pair(numbers, target)`: `True` if two different positions add up to target. Use one loop and a set.",
+"starter": "def find(items, x):\n    return -1\n\ndef has_pair(numbers, target):\n    return False\n\nprint(find([2, 5, 8, 12], 8), has_pair([4, 9, 1], 10))",
+"check": "class _C(list):\n    n = 0\n    def __getitem__(self, i):\n        _C.n += 1\n        return list.__getitem__(self, i)\n_big = _C(range(0, 200000, 2))\ncheck(find(_big, 123456) == 61728, \"finds the right position\")\ncheck(0 < _C.n < 80, \"looks at only a few items, not all of them\")\ncheck([find([2, 5, 8], v) for v in (2, 8, 3, 9)] == [0, 2, -1, -1] and find([], 1) == -1, \"first, last, missing and empty\")\ncheck(has_pair([4, 9, 1], 10) and not has_pair([5, 1], 10), \"one 5 cannot be used twice\")\ncheck(has_pair([5, 5], 10), \"two fives can\")\ncheck(has_pair(list(range(100000)), -1) is False, \"fast on a lakh of numbers\")",
+"solution": "def find(items, x):\n    low, high = 0, len(items) - 1\n    while low <= high:\n        mid = (low + high) // 2\n        value = items[mid]\n        if value == x:\n            return mid\n        if value < x:\n            low = mid + 1\n        else:\n            high = mid - 1\n    return -1\n\ndef has_pair(numbers, target):\n    seen = set()\n    for n in numbers:\n        if target - n in seen:\n            return True\n        seen.add(n)\n    return False\n\nprint(find([2, 5, 8, 12], 8), has_pair([4, 9, 1], 10))",
+"hints": [
+"Keep two markers, low and high. Look at the middle and move one marker past it.",
+"For has_pair: before you add a number to the set, ask whether its partner is already there."
+],
+"real": "A report took an hour because it searched a list for each of 50,000 rows. Turning that list into a set made it finish in seconds. One word changed.",
+"mistakes": [
+"Improving code before measuring where the time goes.",
+"Searching a list inside a loop.",
+"Forgetting memory. A fast structure may need more of it."
+],
+"bugtext": "This search never ends for a missing value. Find out why and fix it. The limit is there only to protect you.",
+"bug": "def find(items, x):\n    low, high = 0, len(items) - 1\n    for _ in range(100):\n        if low > high:\n            return -1\n        mid = (low + high) // 2\n        if items[mid] == x:\n            return mid\n        if items[mid] < x:\n            low = mid\n        else:\n            high = mid\n    return \"never ended\"\n\nprint(find([1, 3, 5], 4))",
+"bugcheck": "check(find([1, 3, 5], 4) == -1, \"a missing value ends with -1\")\ncheck([find([1, 3, 5], v) for v in (1, 3, 5, 0, 9)] == [0, 1, 2, -1, -1], \"all other cases are right\")",
+"bugfix": "def find(items, x):\n    low, high = 0, len(items) - 1\n    for _ in range(100):\n        if low > high:\n            return -1\n        mid = (low + high) // 2\n        if items[mid] == x:\n            return mid\n        if items[mid] < x:\n            low = mid + 1\n        else:\n            high = mid - 1\n    return \"never ended\"\n\nprint(find([1, 3, 5], 4))",
+"quiz": [
+{
+"q": "Data grows 10 times. An O(n²) program needs about",
+"o": [
+"10 times the work",
+"100 times the work",
+"20 times the work"
+],
+"c": 1,
+"why": "10 squared is 100."
+},
+{
+"q": "Binary search needs data that is",
+"o": [
+"sorted",
+"short",
+"unique"
+],
+"c": 0,
+"why": "Otherwise you cannot know which half to throw away."
+},
+{
+"q": "Which is best for checking many emails against a list of members?",
+"o": [
+"A list",
+"A set",
+"A queue"
+],
+"c": 1,
+"why": "Lookup in a set takes about the same time at any size."
+}
+],
+"explain": "Explain O(n) and O(n²) using guests shaking hands at a function.",
+"rubric": "Host greets each guest: n; everybody greets everybody: about n squared; growth, not exact time, is what matters.",
+"challenge": "Time both `x in list` and `x in set` for a million items and explain the difference.",
+"research": "For many problems, checking an answer is easy but no fast way to find one is known. Whether a fast way must exist is the P versus NP question, open since the 1970s.",
+"notes": [
+"Ask how the work grows.",
+"Sets and dictionaries for lookup.",
+"Measure first."
+],
+"read": [
+[
+"The bisect module",
+"https://docs.python.org/3/library/bisect.html"
+]
+],
+"term": 4,
+"predict_out": "19\n1000000 steps for a loop in a loop over 1000",
+"nchecks": {
+"check": 6,
+"bugcheck": 2
+}
+},
+{
+"id": "g5",
+"kind": "lesson",
+"title": "Calling and designing APIs",
+"mins": 55,
+"why": "Products are programs talking to other programs. If you can design a clear API, people and AI agents can both use what you build.",
+"simple": "An **API** is a menu of things a program will do for others. You send a request in an agreed form and get a reply in an agreed form. You never see the kitchen.",
+"analogy": "A bank counter. There is a form for each service. Fill it in correctly and you get a result. Fill it in badly and you are told exactly which box is wrong.",
+"tech": "In **REST**, addresses name things and methods act on them: `GET /members/7` reads, `POST /members` creates, `PATCH` changes and `DELETE` removes. Reply with honest codes: 200 OK, 201 created, 400 bad input, 404 not found, 409 conflict.\n\nFastAPI writes the plumbing for you. What you must design is the names, the checks and the errors.",
+"flow": [
+[
+"Request",
+"POST /members"
+],
+[
+"Route",
+"Which function?"
+],
+[
+"Validate",
+"Is the data right?"
+],
+[
+"Act",
+"Save it"
+],
+[
+"Reply",
+"201 + the new member"
+]
+],
+"inside": "A framework keeps a table of method + path pattern to function. When a request arrives, it finds the match, pulls values such as the id out of the path, checks them, calls your function and turns the result into JSON. You will build a small one.",
+"predict": "path = \"/members/7\"\nparts = path.strip(\"/\").split(\"/\")\nprint(parts)\nprint(parts[0], int(parts[1]) + 1)",
+"task": "Write `handle(method, path, body, store)`. It returns `(status, data)`. `store` is a dictionary of id to member.\n\n- `GET /members`: 200 and a list of all members, by id\n- `GET /members/<id>`: 200 and the member, or 404\n- `POST /members`: needs `name` (non-empty text) and `email` (with `@`). If not: 400 and `{\"error\": \"name\"}` or `{\"error\": \"email\"}`, name first. Email already used: 409. Otherwise save as `{\"id\": …, \"name\": …, \"email\": …}` with the next id (highest + 1, starting at 1) and return 201 and the member.\n- Known path with another method: 405. Unknown path or an id that is not a number: 404.\n\nFor 404, 405 and 409, data is `{\"error\": \"not found\"}`, `{\"error\": \"method\"}` and `{\"error\": \"exists\"}`.",
+"starter": "def handle(method, path, body, store):\n    return 404, {\"error\": \"not found\"}\n\nstore = {}\nprint(handle(\"POST\", \"/members\", {\"name\": \"Asha\", \"email\": \"a@x.in\"}, store))\nprint(handle(\"GET\", \"/members/1\", None, store))",
+"check": "_s = {}\n_m = {\"id\": 1, \"name\": \"Asha\", \"email\": \"a@x\"}\ncheck(handle(\"POST\", \"/members\", {\"name\": \"Asha\", \"email\": \"a@x\"}, _s) == (201, _m), \"creates a member\")\ncheck(handle(\"GET\", \"/members/1\", None, _s) == (200, _m) and handle(\"GET\", \"/members\", None, _s) == (200, [_m]), \"reads one and all\")\ncheck(handle(\"POST\", \"/members\", {\"name\": \" \", \"email\": \"b@x\"}, _s) == (400, {\"error\": \"name\"}), \"an empty name is 400\")\ncheck(handle(\"POST\", \"/members\", {\"name\": \"B\"}, _s) == (400, {\"error\": \"email\"}) and handle(\"POST\", \"/members\", None, _s)[0] == 400, \"a missing email or body is 400, not a crash\")\ncheck(handle(\"POST\", \"/members\", {\"name\": \"B\", \"email\": \"a@x\"}, _s) == (409, {\"error\": \"exists\"}), \"a used email is 409\")\ncheck(handle(\"GET\", \"/members/99\", None, _s)[0] == 404 and handle(\"GET\", \"/members/abc\", None, _s)[0] == 404 and handle(\"GET\", \"/x\", None, _s)[0] == 404, \"unknown things are 404\")\ncheck(handle(\"DELETE\", \"/members\", None, _s) == (405, {\"error\": \"method\"}), \"a wrong method is 405\")\ncheck(len(_s) == 1, \"failed requests saved nothing\")",
+"solution": "def handle(method, path, body, store):\n    parts = path.strip(\"/\").split(\"/\")\n    if parts[0] != \"members\" or len(parts) > 2:\n        return 404, {\"error\": \"not found\"}\n\n    if len(parts) == 2:\n        if not parts[1].isdigit() or int(parts[1]) not in store:\n            return 404, {\"error\": \"not found\"}\n        if method != \"GET\":\n            return 405, {\"error\": \"method\"}\n        return 200, store[int(parts[1])]\n\n    if method == \"GET\":\n        return 200, [store[i] for i in sorted(store)]\n    if method != \"POST\":\n        return 405, {\"error\": \"method\"}\n\n    body = body or {}\n    name, email = body.get(\"name\"), body.get(\"email\")\n    if not isinstance(name, str) or not name.strip():\n        return 400, {\"error\": \"name\"}\n    if not isinstance(email, str) or \"@\" not in email:\n        return 400, {\"error\": \"email\"}\n    if any(m[\"email\"] == email for m in store.values()):\n        return 409, {\"error\": \"exists\"}\n    new_id = max(store, default=0) + 1\n    store[new_id] = {\"id\": new_id, \"name\": name.strip(), \"email\": email}\n    return 201, store[new_id]\n\nstore = {}\nprint(handle(\"POST\", \"/members\", {\"name\": \"Asha\", \"email\": \"a@x.in\"}, store))\nprint(handle(\"GET\", \"/members/1\", None, store))",
+"hints": [
+"Split the path first. One part means the collection, two parts mean one member.",
+"Start with body = body or {} so that a missing body does not crash.",
+"max(store, default=0) + 1 gives the next id, even for an empty store."
+],
+"real": "AI agents read your error messages and try again. `{\"error\": \"email\"}` lets them repair the request. \"Something went wrong\" does not.",
+"mistakes": [
+"Returning 200 with an error message inside.",
+"Trusting data because your own form sent it. Anyone can call an API directly.",
+"Changing a public API without a new version."
+],
+"bugtext": "This client gives up at once when the server is busy (503), and retries a 400 for ever. It should retry only 5xx codes, at most 3 tries in all. Fix it.",
+"bug": "def call(send, tries=3):\n    for _ in range(tries):\n        code = send()\n        if code >= 500:\n            return code\n    return code\n\ncodes = iter([503, 200, 200])\nprint(call(lambda: next(codes)))",
+"bugcheck": "def _t(seq):\n    n = []\n    it = iter(seq)\n    def send():\n        n.append(1)\n        return next(it)\n    return call(send), len(n)\ncheck(_t([503, 200, 200]) == (200, 2), \"a busy server is tried again\")\ncheck(_t([400, 200, 200]) == (400, 1), \"a bad request is not repeated\")\ncheck(_t([500, 502, 503, 200]) == (503, 3), \"it gives up after three tries\")",
+"bugfix": "def call(send, tries=3):\n    for _ in range(tries):\n        code = send()\n        if code < 500:\n            return code\n    return code\n\ncodes = iter([503, 200, 200])\nprint(call(lambda: next(codes)))",
+"quiz": [
+{
+"q": "A client sends an email without @. Reply",
+"o": [
+"400",
+"500",
+"200"
+],
+"c": 0,
+"why": "The client must correct it. 500 would mean that your server is broken."
+},
+{
+"q": "Which address is the clearest design?",
+"o": [
+"/getMember?id=7",
+"GET /members/7",
+"/api/do"
+],
+"c": 1,
+"why": "The address names the thing. The method says what to do."
+},
+{
+"q": "Why check data again on the server?",
+"o": [
+"To be polite",
+"Forms are slow",
+"Requests can come from anywhere, not only your form"
+],
+"c": 2,
+"why": "Never trust input from outside."
+}
+],
+"explain": "Explain an API to a restaurant owner who wants orders from three delivery apps.",
+"rubric": "Agreed form of request and reply; each app follows the same rules; clear errors; the kitchen stays hidden.",
+"challenge": "Add `DELETE /members/<id>`, which returns 204. What should a second delete return, and why?",
+"research": "APIs were written for programmers who read documentation. Now language models choose and call them. Open question: how should an interface describe itself so that a model uses it safely without a person?",
+"notes": [
+"Things in the path, actions in the method.",
+"Check everything, answer with honest codes.",
+"Retry 5xx, never 4xx (except 429, after waiting)."
+],
+"read": [
+[
+"HTTP response codes at MDN",
+"https://developer.mozilla.org/en-US/docs/Web/HTTP/Status"
+]
+],
+"term": 4,
+"predict_out": "['members', '7']\nmembers 8",
+"nchecks": {
+"check": 8,
+"bugcheck": 3
+}
+},
+{
+"id": "g6",
+"kind": "lesson",
+"title": "Probability: chance, conditions and Bayes' rule",
+"mins": 55,
+"why": "Spam filters, medical tests, fraud alerts and language models all deal in chance. Most people, experts included, misjudge conditional probability. You will not.",
+"simple": "Probability is a number from 0 (never) to 1 (always). **Conditional** probability is the chance of something when you already know something else. The chance of rain is one number. The chance of rain when the sky is black is another.",
+"analogy": "Most tigers have stripes, but most striped things are not tigers. \"If tiger, then stripes\" and \"if stripes, then tiger\" are different questions. People mix them up every day.",
+"tech": "Both of two **independent** events: multiply. At least one of several: 1 − the chance of none.\n\n**Bayes' rule** turns the question round: P(A given B) = P(B given A) × P(A) ÷ P(B). The starting belief P(A) is the **prior**, or base rate. The new belief is the **posterior**.",
+"flow": [
+[
+"Prior",
+"1 in 1,000 is fraud"
+],
+[
+"Evidence",
+"The alarm rings"
+],
+[
+"Weigh",
+"True alarms against false ones"
+],
+[
+"Posterior",
+"Usually still not fraud"
+]
+],
+"inside": "Use whole people and not percentages. Take 100,000 payments, of which 100 are fraud. An alarm that catches 99% finds 99 of them. If it wrongly rings for 1% of the honest 99,900, that is 999 false alarms. So of 1,098 alarms, only 99 are real: about 9%.\n\nNothing is wrong with the alarm. Fraud is simply rare, so false alarms outnumber true ones.",
+"predict": "fraud, honest = 100, 99_900\ntrue_alarms = fraud * 0.99\nfalse_alarms = honest * 0.01\nprint(round(true_alarms / (true_alarms + false_alarms), 3))\nprint(round(1 - 0.9 ** 10, 3))",
+"task": "- `posterior(prior, hit, false_alarm)`: the chance that it is real when the alarm rings. Return 0.0 if the alarm can never ring.\n- `after_two(prior, hit, false_alarm)`: the chance after **two** independent alarms. Use the first answer as the new prior.\n- `at_least_one(p, n)`: the chance of at least one success in n independent tries.",
+"starter": "def posterior(prior, hit, false_alarm):\n    return 0.0\n\ndef after_two(prior, hit, false_alarm):\n    return 0.0\n\ndef at_least_one(p, n):\n    return 0.0\n\nprint(posterior(0.001, 0.99, 0.01), after_two(0.001, 0.99, 0.01), at_least_one(0.1, 10))",
+"check": "check(abs(posterior(0.001, 0.99, 0.01) - 0.0901639) < 1e-5, \"a rare event: about 9%\")\ncheck(abs(posterior(0.5, 0.9, 0.1) - 0.9) < 1e-9, \"an even prior: 90%\")\ncheck(posterior(0.3, 0, 0) == 0.0, \"an alarm that never rings does not crash\")\ncheck(abs(after_two(0.001, 0.99, 0.01) - 0.907493) < 1e-4, \"two alarms: about 91%\")\ncheck(abs(at_least_one(0.1, 10) - 0.6513216) < 1e-6 and at_least_one(0.5, 0) == 0, \"at least one in ten tries: about 65%\")",
+"solution": "def posterior(prior, hit, false_alarm):\n    real = prior * hit\n    false = (1 - prior) * false_alarm\n    if real + false == 0:\n        return 0.0\n    return real / (real + false)\n\ndef after_two(prior, hit, false_alarm):\n    return posterior(posterior(prior, hit, false_alarm), hit, false_alarm)\n\ndef at_least_one(p, n):\n    return 1 - (1 - p) ** n\n\nprint(posterior(0.001, 0.99, 0.01), after_two(0.001, 0.99, 0.01), at_least_one(0.1, 10))",
+"hints": [
+"Real alarms: prior × hit. False alarms: (1 − prior) × false_alarm. Divide the real ones by both together.",
+"At least one = 1 − none. None = (1 − p) multiplied n times."
+],
+"real": "An AI detector says that an essay is \"99% AI\". Before accusing a student, ask how often it is wrong about human essays, and how common AI essays are in that class. The same sum decides.",
+"mistakes": [
+"Ignoring the base rate.",
+"Multiplying chances that are not independent.",
+"Thinking that five heads in a row make tails more likely. The coin has no memory."
+],
+"bugtext": "At least one of three servers must work. Each works 90% of the time, independently. This function gives a \"chance\" above 1. Fix it.",
+"bug": "def any_up(p, servers):\n    return p * servers\n\nprint(any_up(0.9, 3))",
+"bugcheck": "check(abs(any_up(0.9, 3) - 0.999) < 1e-9, \"three servers: 99.9%\")\ncheck(abs(any_up(0.9, 1) - 0.9) < 1e-9 and any_up(0.9, 0) == 0, \"one server and no server are right\")",
+"bugfix": "def any_up(p, servers):\n    return 1 - (1 - p) ** servers\n\nprint(any_up(0.9, 3))",
+"quiz": [
+{
+"q": "A test for a rare problem is 99% accurate and comes back positive. The person",
+"o": [
+"certainly has the problem",
+"may well not have it, depending on how rare it is",
+"certainly does not have it"
+],
+"c": 1,
+"why": "For rare events, false alarms can outnumber true ones."
+},
+{
+"q": "Two independent chances of 0.5 both happen with chance",
+"o": [
+"1",
+"0.25",
+"0.5"
+],
+"c": 1,
+"why": "0.5 × 0.5."
+},
+{
+"q": "What does the prior stand for?",
+"o": [
+"What you believed before the new evidence",
+"The most important fact",
+"The final answer"
+],
+"c": 0,
+"why": "Evidence moves the prior to the posterior."
+}
+],
+"explain": "Explain why most fraud alarms are false even when the alarm is very good. Use counts of people.",
+"rubric": "Uses counts; fraud is rare; a small error rate on a huge honest group gives many false alarms; the alarm can still be useful.",
+"challenge": "Simulate the birthday question: in a group of 23, how often do two people share a birthday? Guess before you run it.",
+"research": "Should a model's \"80% sure\" be right 80% of the time? That property is called calibration, and large models do not always have it, especially after tuning. Making systems that know what they do not know is an active field.",
+"notes": [
+"P(A given B) is not P(B given A).",
+"Count people, not percentages.",
+"At least one = 1 − none."
+],
+"read": [
+[
+"Random numbers and distributions in Python",
+"https://docs.python.org/3/library/random.html"
+]
+],
+"term": 4,
+"predict_out": "0.09\n0.651",
+"nchecks": {
+"check": 5,
+"bugcheck": 2
+}
+},
+{
+"id": "g7",
+"kind": "lesson",
+"title": "Matrices as machines that transform vectors",
+"mins": 55,
+"why": "A neural network layer is a matrix. Training on GPUs is matrix multiplication. When you read that a model has \"a 4096 by 4096 weight matrix\", you should know what that machine does.",
+"simple": "A **matrix** is a table of numbers. Think of it as a machine: a list of numbers goes in, another list comes out. Each output is a weighted mix of the inputs.",
+"analogy": "A juice shop's recipe table. Rows are drinks, columns are fruits. Multiply the table by today's fruit prices and you get the cost of every drink at once.",
+"tech": "Matrix × vector: each output is the **dot product** of one row with the input. Matrix × matrix: do this for each column of the second.\n\n**Shapes** must fit: (a × b) times (b × c) gives (a × c). The inner numbers must match. Order matters: AB is usually not BA. Most errors in deep learning code are shape errors.",
+"flow": [
+[
+"Input",
+"3 numbers"
+],
+[
+"Matrix",
+"2 rows × 3 columns"
+],
+[
+"Row by row",
+"Two dot products"
+],
+[
+"Output",
+"2 numbers"
+]
+],
+"inside": "Multiplying two matrices means joining two machines: the output of one feeds the other. That is why two layers with no bend between them equal one layer.\n\nEvery entry of the result can be computed on its own, so thousands can be done at the same time. This is exactly what a GPU offers.",
+"predict": "M = [[2, 0], [0, 3]]\nv = [5, 1]\nprint([sum(a * b for a, b in zip(row, v)) for row in M])\nturn = [[0, -1], [1, 0]]\nprint([sum(a * b for a, b in zip(row, [1, 0])) for row in turn])",
+"task": "Without a library:\n\n- `transpose(M)`: rows become columns.\n- `matmul(A, B)`: the product. If the shapes do not fit, raise `ValueError(\"shapes\")`.\n- `layer(W, x, b)`: one neural network layer. Compute W × x, add the bias list b, and replace negative results by 0. This bend is called ReLU.",
+"starter": "def transpose(M):\n    return M\n\ndef matmul(A, B):\n    return []\n\ndef layer(W, x, b):\n    return []\n\nprint(matmul([[1, 2], [3, 4]], [[5, 6], [7, 8]]))",
+"check": "check(transpose([[1, 2, 3], [4, 5, 6]]) == [[1, 4], [2, 5], [3, 6]], \"transpose turns 2 × 3 into 3 × 2\")\ncheck(matmul([[1, 2], [3, 4]], [[5, 6], [7, 8]]) == [[19, 22], [43, 50]], \"2 × 2 times 2 × 2\")\ncheck(matmul([[1, 2, 3]], [[1], [2], [3]]) == [[14]], \"1 × 3 times 3 × 1 is one number\")\ncheck(matmul([[1], [2]], [[3, 4]]) == [[3, 4], [6, 8]], \"2 × 1 times 1 × 2 is 2 × 2\")\ndef _bad():\n    try:\n        matmul([[1, 2]], [[1, 2]])\n    except ValueError:\n        return True\ncheck(_bad(), \"shapes that do not fit raise ValueError\")\ncheck(layer([[1, -1], [2, 1]], [3, 5], [0, -1]) == [0, 10], \"a layer: weigh, add the bias, cut the negatives\")",
+"solution": "def transpose(M):\n    return [list(col) for col in zip(*M)]\n\ndef matmul(A, B):\n    if len(A[0]) != len(B):\n        raise ValueError(\"shapes\")\n    columns = transpose(B)\n    return [[sum(a * b for a, b in zip(row, col)) for col in columns] for row in A]\n\ndef layer(W, x, b):\n    z = [sum(w * v for w, v in zip(row, x)) + bias for row, bias in zip(W, b)]\n    return [max(0, value) for value in z]\n\nprint(matmul([[1, 2], [3, 4]], [[5, 6], [7, 8]]))",
+"hints": [
+"zip(*M) gives the columns of M.",
+"Each entry of the product is a row of A dotted with a column of B.",
+"max(0, value) is the ReLU bend."
+],
+"real": "A layer with 4,096 inputs and 4,096 outputs holds 4,096 × 4,096, or about 16.8 million numbers. Large models stack many of these, and now you can work out their size.",
+"mistakes": [
+"Multiplying entry by entry when a matrix product is meant.",
+"Ignoring shapes. Write them beside every line until it becomes a habit.",
+"Assuming that AB equals BA."
+],
+"bugtext": "This scales all values in a table so that the largest is 1. It changes the original table too. Fix it so that the original stays as it was.",
+"bug": "def scaled(M):\n    top = max(max(row) for row in M)\n    out = M\n    for row in out:\n        for j in range(len(row)):\n            row[j] = row[j] / top\n    return out\n\ndata = [[2, 4], [1, 3]]\nprint(scaled(data), data)",
+"bugcheck": "_d = [[2, 4], [1, 3]]\ncheck(scaled(_d) == [[0.5, 1.0], [0.25, 0.75]], \"the scaled values are right\")\ncheck(_d == [[2, 4], [1, 3]], \"the original is unchanged\")",
+"bugfix": "def scaled(M):\n    top = max(max(row) for row in M)\n    return [[value / top for value in row] for row in M]\n\ndata = [[2, 4], [1, 3]]\nprint(scaled(data), data)",
+"quiz": [
+{
+"q": "(3 × 5) times (5 × 2) gives",
+"o": [
+"3 × 2",
+"5 × 5",
+"an error"
+],
+"c": 0,
+"why": "The inner fives match and disappear."
+},
+{
+"q": "A layer turns 100 numbers into 10. Its weight matrix, with outputs as rows, is",
+"o": [
+"100 × 100",
+"10 × 100",
+"10 × 10"
+],
+"c": 1,
+"why": "One row of 100 weights for each of the 10 outputs."
+},
+{
+"q": "Why do GPUs suit matrix products?",
+"o": [
+"Each entry can be computed independently, at the same time",
+"They store matrices on disk",
+"They use less data"
+],
+"c": 0,
+"why": "Thousands of small, separate sums is their speciality."
+}
+],
+"explain": "Explain matrix multiplication using recipes and prices.",
+"rubric": "Rows as recipes; multiply each quantity by its price and add; many recipes at once; may mention shapes matching.",
+"challenge": "Multiply two rotation matrices of 90 degrees. What single rotation do you get? Predict before you compute.",
+"research": "The school method needs n³ multiplications. In 1969 Strassen found a way with fewer, and better ones have been found since, some with the help of AI search. The true minimum is still unknown.",
+"notes": [
+"Matrix = machine that mixes inputs.",
+"(a × b)(b × c) = (a × c).",
+"Layer = Wx + b, then a bend."
+],
+"read": [
+[
+"Nested list comprehensions, with a transpose",
+"https://docs.python.org/3/tutorial/datastructures.html#nested-list-comprehensions"
+]
+],
+"term": 4,
+"predict_out": "[10, 3]\n[0, 1]",
+"nchecks": {
+"check": 6,
+"bugcheck": 2
+}
+},
+{
+"id": "g8",
+"kind": "lesson",
+"title": "SQL window functions",
+"mins": 55,
+"why": "\"Top two in each city\", \"compared with last month\" and \"running total\" are the questions managers ask most. Window functions answer each in one line, and interviewers love them.",
+"simple": "`GROUP BY` squeezes many rows into one. A **window function** keeps every row and adds a column that looks at its neighbours.",
+"analogy": "In an exam result list, GROUP BY gives one average for each class. A window function writes each student's rank beside the name, and every name stays.",
+"tech": "`ROW_NUMBER() OVER (PARTITION BY city ORDER BY amount DESC)`. **PARTITION BY** says which rows belong together. **ORDER BY** says in what order.\n\nUseful ones: `ROW_NUMBER` (1, 2, 3), `RANK` (ties share a place and leave a gap), `LAG(x)` (the value from the row before) and `SUM(x) OVER (ORDER BY day)` (a running total).",
+"flow": [
+[
+"Rows",
+"All sales"
+],
+[
+"PARTITION BY",
+"One pile per city"
+],
+[
+"ORDER BY",
+"Largest first"
+],
+[
+"Function",
+"1, 2, 3 ..."
+],
+[
+"Outer query",
+"Keep rank ≤ 2"
+]
+],
+"inside": "Windows are worked out after WHERE, GROUP BY and HAVING. So you cannot write `WHERE rank <= 2` in the same query. Put the window in a `WITH` step and filter outside.\n\nWith ORDER BY, the default window runs from the start up to the current row **and its ties**. Two sales on the same day get the same running total unless you add a tie-breaker such as the id.",
+"setup": "import sqlite3\n_db = sqlite3.connect(\":memory:\")\n_db.executescript(\"\"\"\nCREATE TABLE sales(id INTEGER PRIMARY KEY, month TEXT, city TEXT, person TEXT, amount INTEGER);\nINSERT INTO sales VALUES\n(1,'2026-01','Vizag','Asha',500),(2,'2026-01','Vizag','Ravi',300),(3,'2026-01','Hyderabad','Omar',900),\n(4,'2026-02','Vizag','Meena',700),(5,'2026-02','Hyderabad','Latha',400),(6,'2026-02','Hyderabad','John',650),\n(7,'2026-03','Vizag','Sana',200),(8,'2026-03','Hyderabad','Kiran',800);\n\"\"\")\ndef run(sql):\n    cur = _db.execute(sql)\n    rows = cur.fetchall()\n    print(\" | \".join(c[0] for c in cur.description))\n    for r in rows:\n        print(\" | \".join(str(v) for v in r))\n    return rows",
+"predict": "r = run(\"SELECT person, amount, RANK() OVER (ORDER BY amount DESC) AS place FROM sales WHERE city = 'Vizag'\")",
+"task": "Table: `sales(id, month, city, person, amount)`.\n\n- `q1`: the top 2 sales in each city: city, person, amount. Order by city, then largest first.\n- `q2`: for each month: month, total, and the change from the month before (empty for the first). In month order.\n- `q3`: id, amount and running total, in id order.",
+"starter": "q1 = \"\"\"\nSELECT city, person, amount FROM sales ORDER BY city, amount DESC\n\"\"\"\n\nq2 = \"\"\"\nSELECT month, SUM(amount) AS total FROM sales GROUP BY month ORDER BY month\n\"\"\"\n\nq3 = \"\"\"\nSELECT id, amount FROM sales ORDER BY id\n\"\"\"\n\nfor q in (q1, q2, q3):\n    run(q)\n    print()",
+"check": "check(run(q1) == [(\"Hyderabad\", \"Omar\", 900), (\"Hyderabad\", \"Kiran\", 800), (\"Vizag\", \"Meena\", 700), (\"Vizag\", \"Asha\", 500)], \"q1: the best two in each city\")\ncheck(run(q2) == [(\"2026-01\", 1700, None), (\"2026-02\", 1750, 50), (\"2026-03\", 1000, -750)], \"q2: totals 1700, 1750, 1000 with their changes\")\ncheck(run(q3)[-1] == (8, 800, 4450) and run(q3)[1] == (2, 300, 800), \"q3: the running total ends at 4450\")",
+"solution": "q1 = \"\"\"\nWITH ranked AS (\n    SELECT city, person, amount,\n           ROW_NUMBER() OVER (PARTITION BY city ORDER BY amount DESC) AS n\n    FROM sales\n)\nSELECT city, person, amount FROM ranked WHERE n <= 2 ORDER BY city, amount DESC\n\"\"\"\n\nq2 = \"\"\"\nWITH monthly AS (\n    SELECT month, SUM(amount) AS total FROM sales GROUP BY month\n)\nSELECT month, total, total - LAG(total) OVER (ORDER BY month) AS change\nFROM monthly ORDER BY month\n\"\"\"\n\nq3 = \"\"\"\nSELECT id, amount, SUM(amount) OVER (ORDER BY id) AS running\nFROM sales ORDER BY id\n\"\"\"\n\nfor q in (q1, q2, q3):\n    run(q)\n    print()",
+"hints": [
+"q1: number the rows for each city in a WITH step, then keep n <= 2 outside.",
+"q2: first make one row per month. Then use total - LAG(total) OVER (ORDER BY month).",
+"q3: SUM(amount) OVER (ORDER BY id)"
+],
+"real": "Removing repeated loads, as in the second boss battle, is `ROW_NUMBER() ... ORDER BY loaded_at DESC` and then `n = 1`. It is one of the most used patterns in data engineering.",
+"mistakes": [
+"Forgetting PARTITION BY, so that you rank the whole country instead of each city.",
+"Using ROW_NUMBER when ties should share a place. Use RANK or DENSE_RANK.",
+"Comparing with \"the row before\" when a month is missing from the data."
+],
+"bugtext": "This should show each sale as a percentage of its own city's total. It uses the total of all cities. Fix it.",
+"bug": "sql = \"\"\"\nSELECT person, ROUND(100.0 * amount / SUM(amount) OVER (), 1) AS share\nFROM sales WHERE month = '2026-01' ORDER BY id\n\"\"\"\nresult = run(sql)",
+"bugcheck": "check(result == [(\"Asha\", 62.5), (\"Ravi\", 37.5), (\"Omar\", 100.0)], \"shares add up to 100 in each city\")",
+"bugfix": "sql = \"\"\"\nSELECT person, ROUND(100.0 * amount / SUM(amount) OVER (PARTITION BY city), 1) AS share\nFROM sales WHERE month = '2026-01' ORDER BY id\n\"\"\"\nresult = run(sql)",
+"quiz": [
+{
+"q": "How do windows differ from GROUP BY?",
+"o": [
+"They are always faster",
+"They keep every row",
+"They work only on dates"
+],
+"c": 1,
+"why": "They add information without squeezing the rows."
+},
+{
+"q": "Marks 90, 80, 80, 70. RANK gives",
+"o": [
+"1, 2, 3, 4",
+"1, 2, 2, 3",
+"1, 2, 2, 4"
+],
+"c": 2,
+"why": "Ties share place 2 and place 3 is skipped. DENSE_RANK would give 1, 2, 2, 3."
+},
+{
+"q": "Why not `WHERE ROW_NUMBER() ... <= 2`?",
+"o": [
+"WHERE runs before windows are worked out",
+"ROW_NUMBER starts at 0",
+"It needs an index"
+],
+"c": 0,
+"why": "Put it in a WITH step and filter outside."
+}
+],
+"explain": "Explain PARTITION BY to someone who only knows spreadsheets.",
+"rubric": "Like doing the same calculation separately for each group; rows stay visible; good example such as rank within city.",
+"challenge": "Find each city's best month in one query, and show how far every other month is behind it.",
+"research": "SQL describes the result and leaves the method to the engine, an idea from a 1970 paper by Codd. More than fifty years later it is still growing. Open question: will people keep writing it, or only read what models write?",
+"notes": [
+"OVER (PARTITION BY group ORDER BY order).",
+"Windows come after WHERE, so filter outside.",
+"LAG for change, SUM OVER for running totals."
+],
+"read": [
+[
+"Window functions in SQLite",
+"https://www.sqlite.org/windowfunctions.html"
+]
+],
+"term": 4,
+"predict_out": "person | amount | place\nMeena | 700 | 1\nAsha | 500 | 2\nRavi | 300 | 3\nSana | 200 | 4",
+"nchecks": {
+"check": 3,
+"bugcheck": 1
+}
+},
+{
+"id": "b4",
+"kind": "boss",
+"title": "Boss battle: the event that sold 60 seats for 50 chairs",
+"mins": 110,
+"simple": "Registration opened at 9. The app crashed at 9:02, people pressed the button again and again, and now 60 people hold tickets for 50 chairs. You will build the booking service that should have been there.",
+"rules": "- Every request carries a `key`. The same key again must return the **same reply** and change nothing.\n- One person can hold one place, whatever keys they use.\n- When the seats are gone, people wait in order.\n- When someone cancels, the first waiting person moves up at once.\n- A bad request must change nothing.",
+"task": "Write class `Booking(seats)` with `handle(request)`, which returns `(status, data)`. A request is a dictionary with `key`, `action` and `email`.\n\n- Missing or empty `key` or an `email` without `@`: `(400, {\"error\": \"bad request\"})`. Emails are compared in lower case without outer spaces. Do not remember bad requests.\n- `\"book\"`: `(201, {\"state\": \"booked\"})` or `(202, {\"state\": \"waiting\", \"place\": n})` with n from 1. Already booked or waiting: `(409, {\"error\": \"exists\"})`.\n- `\"cancel\"`: `(200, {\"moved_up\": email or None})`. Unknown person: `(404, {\"error\": \"not found\"})`.\n- Any other action: 400, as above.\n- `report()`: `{\"booked\": [...], \"waiting\": [...], \"free\": n}`, in order.",
+"starter": "class Booking:\n    def __init__(self, seats):\n        self.seats = seats\n        self.booked = []\n\n    def handle(self, request):\n        self.booked.append(request[\"email\"])\n        return 201, {\"state\": \"booked\"}\n\n    def report(self):\n        return {\"booked\": self.booked, \"waiting\": [], \"free\": self.seats - len(self.booked)}\n\nb = Booking(1)\nprint(b.handle({\"key\": \"k1\", \"action\": \"book\", \"email\": \"asha@x.in\"}))\nprint(b.handle({\"key\": \"k1\", \"action\": \"book\", \"email\": \"asha@x.in\"}))\nprint(b.report())",
+"check": "_b = Booking(2)\ndef _r(k, a, e):\n    return _b.handle({\"key\": k, \"action\": a, \"email\": e})\ncheck(_r(\"1\", \"book\", \" Asha@x.in \") == (201, {\"state\": \"booked\"}) and _r(\"1\", \"book\", \"asha@x.in\") == (201, {\"state\": \"booked\"}), \"a repeated key gets the same reply\")\ncheck(_b.report() == {\"booked\": [\"asha@x.in\"], \"waiting\": [], \"free\": 1}, \"and changes nothing\")\ncheck(_r(\"2\", \"book\", \"ASHA@x.in\") == (409, {\"error\": \"exists\"}), \"a new key cannot book the same person twice\")\n_r(\"3\", \"book\", \"b@x\")\ncheck(_r(\"4\", \"book\", \"c@x\") == (202, {\"state\": \"waiting\", \"place\": 1}) and _r(\"5\", \"book\", \"d@x\")[1][\"place\"] == 2, \"a full event starts a waiting list\")\ncheck(_r(\"6\", \"book\", \"c@x\")[0] == 409, \"nobody waits twice\")\ncheck(_r(\"7\", \"cancel\", \"asha@x.in\") == (200, {\"moved_up\": \"c@x\"}) and _b.report() == {\"booked\": [\"b@x\", \"c@x\"], \"waiting\": [\"d@x\"], \"free\": 0}, \"a cancelled seat goes to the first in line\")\ncheck(_r(\"7\", \"cancel\", \"asha@x.in\") == (200, {\"moved_up\": \"c@x\"}) and _b.report()[\"waiting\"] == [\"d@x\"], \"a repeated cancel moves nobody else\")\ncheck(_r(\"8\", \"cancel\", \"zz@x\") == (404, {\"error\": \"not found\"}), \"an unknown person is 404\")\ncheck(_r(\"9\", \"cancel\", \"d@x\") == (200, {\"moved_up\": None}), \"leaving the waiting list moves nobody up\")\n_before = _b.report()\ncheck(all(_b.handle(q) == (400, {\"error\": \"bad request\"}) for q in [{}, {\"key\": \"\", \"action\": \"book\", \"email\": \"e@x\"}, {\"key\": \"x\", \"action\": \"book\", \"email\": \"no\"}, {\"key\": \"y\", \"action\": \"fly\", \"email\": \"e@x\"}, {\"key\": \"z\", \"action\": \"book\"}]) and _b.report() == _before, \"bad requests are refused and change nothing\")\ncheck(_r(\"x\", \"book\", \"e@x\")[0] == 202, \"a key from a bad request can be used again\")",
+"solution": "class Booking:\n    def __init__(self, seats):\n        self.seats = seats\n        self.booked = []\n        self.waiting = []\n        self.replies = {}\n\n    def handle(self, request):\n        key = request.get(\"key\")\n        email = str(request.get(\"email\") or \"\").strip().lower()\n        action = request.get(\"action\")\n        if not key or \"@\" not in email or action not in (\"book\", \"cancel\"):\n            return 400, {\"error\": \"bad request\"}\n        if key not in self.replies:\n            self.replies[key] = self._book(email) if action == \"book\" else self._cancel(email)\n        return self.replies[key]\n\n    def _book(self, email):\n        if email in self.booked or email in self.waiting:\n            return 409, {\"error\": \"exists\"}\n        if len(self.booked) < self.seats:\n            self.booked.append(email)\n            return 201, {\"state\": \"booked\"}\n        self.waiting.append(email)\n        return 202, {\"state\": \"waiting\", \"place\": len(self.waiting)}\n\n    def _cancel(self, email):\n        if email in self.waiting:\n            self.waiting.remove(email)\n            return 200, {\"moved_up\": None}\n        if email not in self.booked:\n            return 404, {\"error\": \"not found\"}\n        self.booked.remove(email)\n        moved = None\n        if self.waiting:\n            moved = self.waiting.pop(0)\n            self.booked.append(moved)\n        return 200, {\"moved_up\": moved}\n\n    def report(self):\n        return {\"booked\": list(self.booked), \"waiting\": list(self.waiting), \"free\": self.seats - len(self.booked)}\n\nb = Booking(1)\nprint(b.handle({\"key\": \"k1\", \"action\": \"book\", \"email\": \"asha@x.in\"}))\nprint(b.handle({\"key\": \"k1\", \"action\": \"book\", \"email\": \"asha@x.in\"}))\nprint(b.report())",
+"hints": [
+"Keep a dictionary of key to reply. If the key is there, return the stored reply and do nothing else.",
+"Check the request completely before you look at the key or change anything.",
+"Split the work: handle checks, _book and _cancel act."
+],
+"explain": "Viva: this class keeps everything in memory. Name two things that would go wrong with two copies of the server running, and how a database would prevent them.",
+"rubric": "Each copy has its own lists so seats are oversold; repeated keys reach another copy; shared database with unique constraint, transaction or lock.",
+"term": 4,
 "nchecks": {
 "check": 11
 }

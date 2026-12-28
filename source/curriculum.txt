@@ -4,8 +4,8 @@ L|Files, folders, paths and the terminal|find, move and read any file without a 
 L|What happens when you open a website|explain DNS, HTTP and status codes from a real request *f3
 L|Operating systems: processes, memory and permissions|find a stuck process and fix a permission error
 L|Networks: IP, ports, TCP and TLS|say which layer has failed when "the internet is down"
-L|Databases: why not just use files|design three linked tables on paper and in SQLite
-L|Git: commits, branches and merge conflicts|recover lost work and resolve a conflict calmly
+L|Databases: why not just use files|design three linked tables on paper and in SQLite *g2
+L|Git: commits, branches and merge conflicts|recover lost work and resolve a conflict calmly *g1
 L|GitHub: pull requests, issues and open-source licences|contribute one documentation fix to a real repository
 L|Installing software and keeping projects separate|build a clean environment that someone else can repeat
 L|Basic security: passwords, keys, phishing and updates|keep a secret out of a repository and rotate a leaked one
@@ -17,11 +17,11 @@ L|Algebra: unknowns, equations and rearranging|turn a sentence into an equation 
 L|Functions and graphs|read slope, curve and growth from a picture
 L|Logic, Boolean algebra and truth tables|simplify a messy rule without changing its meaning
 L|Sets, counting and discrete structures|count possibilities without listing them
-L|Probability: chance, conditions and Bayes' rule|explain why a 99% accurate test can still mislead
+L|Probability: chance, conditions and Bayes' rule|explain why a 99% accurate test can still mislead *g6
 L|Distributions, sampling and the central limit idea|simulate a poll and predict its error
 L|Hypothesis tests and confidence intervals|say what a p-value does and does not mean
 L|Vectors: direction, length and dot product|measure how alike two things are
-L|Matrices as machines that transform vectors|multiply matrices by hand and in code
+L|Matrices as machines that transform vectors|multiply matrices by hand and in code *g7
 L|Eigenvectors, rank and SVD|compress an image and explain what was lost
 L|Derivatives: how fast is it changing?|find a slope by nudging, then by rule
 L|Gradients, the chain rule and optimisation|walk downhill in two dimensions
@@ -37,10 +37,10 @@ L|Functions and your first tests|split work into small checked parts *f8
 L|Dictionaries and JSON|read the data format every API speaks *f9
 L|Errors and calm debugging|read a traceback from the bottom up *f10
 L|Files, modules, packages and virtual environments|organise a program of several files
-L|Object-oriented programming|model a real thing with state and behaviour
-L|Data structures and Big-O|choose the structure that keeps a program fast
+L|Object-oriented programming|model a real thing with state and behaviour *g3
+L|Data structures and Big-O|choose the structure that keeps a program fast *g4
 L|Recursion, sorting and searching|explain the cost of an algorithm
-L|Calling and designing APIs|build and document a small service with FastAPI
+L|Calling and designing APIs|build and document a small service with FastAPI *g5
 L|Asynchronous programming|run many slow calls at once, safely
 L|HTML, CSS and how a page is drawn|build a readable, accessible page
 L|JavaScript and TypeScript|make the page respond and catch type errors early
@@ -356,7 +356,7 @@ L|From a vague question to a clear metric|define a number two people compute the
 L|SQL: select, filter and group|answer business questions from a table *d2
 L|SQL joins and the duplicate-row trap|combine tables without inventing rows *d3
 L|Spreadsheets done properly|build a clean model with lookups and pivots
-L|SQL window functions|rank, compare with last month, running totals
+L|SQL window functions|rank, compare with last month, running totals *g8
 L|Dates, cohorts and retention|show whether people come back
 L|Funnels and segmentation|find where users leave
 L|Charts that tell the truth|choose the form and remove the noise
