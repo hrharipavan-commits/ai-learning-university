@@ -1,0 +1,133 @@
+Computers|CPU|The part that carries out instructions, a few at a time but very fast.|It is often idle, waiting for memory.
+Computers|GPU|A chip with thousands of small workers that do the same sum at once.|It suits matrices, not everyday programs.
+Computers|RAM|Fast working memory that is wiped when power goes.|Not the same as storage.
+Computers|Operating system|The program that shares the machine between all other programs.|Windows, Linux, macOS, Android.
+Computers|Process|A program that is running, with its own memory.|One program can have many processes.
+Computers|DNS|Turns a name such as example.com into a network address.|If it fails, sites seem down but are not.
+Computers|TCP|Delivers data completely and in order over an unreliable network.|It resends what was lost.
+Computers|API|An agreed way for one program to ask another for something.|Design it for clear errors.
+Computers|Status code|A three-digit answer of a web server.|4xx: your request. 5xx: their server.
+Computers|Container|A program packed with everything it needs, sharing the host's kernel.|Lighter than a virtual machine.
+Computers|Environment variable|A setting given to a program from outside its code.|A good place for keys, never in Git.
+Computers|Latency|How long one request takes.|Report the slow 5% too, not only the average.
+Computers|Throughput|How much work is finished in a given time.|High throughput can come with high latency.
+Programming|Variable|A name attached to a value.|Two names can point to the same list.
+Programming|Function|A named set of steps with inputs and a result.|Keep it small enough to test.
+Programming|Recursion|A function that calls itself on a smaller problem.|It needs a case where it stops.
+Programming|Exception|A signal that normal work cannot continue.|Catch only the kind you expect.
+Programming|Unit test|A small check of one part with a known answer.|Test the edges.
+Programming|Regression|Something that used to work and no longer does.|A saved test catches it.
+Programming|Big-O|How work grows as data grows.|It ignores fixed costs.
+Programming|Hash|A fixed-size fingerprint of data.|Same input, same hash.
+Programming|Virtual environment|A private set of packages for one project.|Prevents version fights.
+Programming|Commit|A saved picture of a project with a message.|Say why, not only what.
+Programming|Refactoring|Improving structure without changing behaviour.|Only safe with tests.
+Programming|Technical debt|Shortcuts that make later work slower.|Sometimes worth it, if you write it down.
+Programming|Async|Starting other work while waiting for a slow call.|It helps waiting, not calculating.
+Mathematics|Vector|A list of numbers, seen as a point or a direction.|Embeddings are vectors.
+Mathematics|Dot product|Multiply matching entries and add.|Large when two vectors point the same way.
+Mathematics|Matrix|A table of numbers that turns one vector into another.|A network layer is one.
+Mathematics|Derivative|How fast the output changes when the input is nudged.|The slope at a point.
+Mathematics|Gradient|All the slopes of a function with many inputs, together.|It points uphill.
+Mathematics|Logarithm|How many times you multiply to reach a number.|Turns products into sums.
+Mathematics|Probability|How likely something is, from 0 to 1.|Independent events multiply.
+Mathematics|Bayes' rule|Updates a belief after new evidence.|Do not forget the base rate.
+Mathematics|Entropy|Average surprise of an outcome.|A fair coin has more than a loaded one.
+Mathematics|Normal distribution|The bell curve that appears when many small effects add up.|Incomes do not follow it.
+Statistics|Median|The middle value.|Resists extreme values.
+Statistics|Standard deviation|Typical distance from the average.|Same unit as the data.
+Statistics|Confidence interval|A range made by a method that catches the truth, say, 95% of the time.|It does not repair a biased sample.
+Statistics|P-value|How often a result this extreme would appear if nothing were going on.|Not the chance that you are right.
+Statistics|Confounder|A hidden cause that pushes both things you measure.|Heat causes ice cream sales and drownings.
+Statistics|Selection bias|The people you see are not the people you want to know about.|Survivors tell only half the story.
+Statistics|A/B test|A random split that compares two versions fairly.|Fix the size before you start.
+Statistics|Simpson's paradox|A trend in every group that reverses in the total.|Look inside the groups.
+Data|Metric|A number with a written definition.|Pair it with a guardrail.
+Data|Grain|What one row of a table stands for.|Say it before you join.
+Data|Primary key|The column that identifies each row.|Never a name.
+Data|Join|Combining tables by a shared value.|Many rows per key repeat the other side.
+Data|Window function|A calculation over neighbouring rows that keeps every row.|Rank, running total, last month.
+Data|ETL|Extract, transform, load.|ELT loads first and transforms later.
+Data|Idempotent|Doing it twice has the same effect as once.|Needed wherever retries exist.
+Data|Data warehouse|A database built for analysis, not for daily transactions.|Columns are stored together.
+Data|Data lake|Cheap storage for raw files of all kinds.|Without order it becomes a swamp.
+Data|Star schema|One fact table with descriptive tables around it.|Easy to query.
+Data|Slowly changing dimension|A way to remember old values, such as last year's department.|Keep dates from and to.
+Data|Data contract|A written promise about the shape and quality of data.|Checked by tests.
+Data|Lineage|Where a number came from and what depends on it.|Saves hours when something breaks.
+Machine learning|Feature|An input column that a model uses.|Must be known at prediction time.
+Machine learning|Label|The answer the model should learn.|Wrong labels teach wrong things.
+Machine learning|Overfitting|Learning the examples and not the pattern.|Good in training, poor on new data.
+Machine learning|Baseline|A simple rival that your model must beat.|Often "same as last week".
+Machine learning|Data leakage|Information in training that you will not have in real use.|Scores that are too good are a sign.
+Machine learning|Precision|Of the alarms, how many were right.|Falls when you raise too many.
+Machine learning|Recall|Of the real cases, how many were found.|Trades off with precision.
+Machine learning|Cross-validation|Each part of the data takes a turn as the test.|Useful with little data.
+Machine learning|Regularisation|A penalty that keeps a model simple.|Reduces overfitting.
+Machine learning|Drift|The world changes and the model does not.|Watch inputs and results.
+Machine learning|Ensemble|Many models that decide together.|They must make different mistakes.
+Deep learning|Neuron|A weighted sum followed by a bend.|One neuron draws one straight cut.
+Deep learning|Activation function|The bend between layers.|Without it, depth adds nothing.
+Deep learning|Loss function|A number for how wrong the model is.|Training only lowers this number.
+Deep learning|Backpropagation|Passing the blame for an error back through the network.|The chain rule, organised well.
+Deep learning|Learning rate|The size of each training step.|Too high explodes, too low crawls.
+Deep learning|Epoch|One pass through all training data.|More is not always better.
+Deep learning|Attention|A weighted average in which each word chooses what to look at.|Cost grows with length squared.
+Deep learning|Transformer|A network built from attention and simple layers, repeated.|The base of most large language models.
+Deep learning|Transfer learning|Starting from a model trained on something else.|Needs far less data.
+LLM|Token|A piece of text that a model reads or writes.|Not the same as a word.
+LLM|Context window|The most tokens a model can consider at once.|Fuller is not better.
+LLM|Temperature|How freely the next token is chosen.|Low is steady, not true.
+LLM|Hallucination|Fluent text that is not supported by facts.|Measure it, and give sources.
+LLM|Embedding|A vector that places similar meanings close together.|Do not mix two models.
+LLM|Fine-tuning|Training a finished model a little more on your examples.|Good for style and form, weak for facts.
+LLM|LoRA|Fine-tuning that adds small matrices and leaves the rest alone.|Cheap to train and store.
+LLM|Quantisation|Storing numbers with fewer bits.|Smaller, with some loss. Measure it.
+LLM|RLHF|Training a model with people's preferences.|It can learn to please.
+LLM|Few-shot prompt|A prompt with some worked examples.|The choice of examples matters.
+LLM|Prompt injection|Outside text that tries to give the model orders.|Limit what the model can do.
+LLM|Open-weight model|A model whose numbers you can download.|Open weights are not always open source.
+RAG|Chunk|A piece of a document stored for search.|Too small loses meaning, too large hides it.
+RAG|Vector database|Finds nearby vectors quickly.|Usually approximate.
+RAG|BM25|A classic keyword score.|Still hard to beat for exact terms.
+RAG|Reranker|A slower model that reorders a short list.|Use it on the top 50, not on everything.
+RAG|Groundedness|How far an answer is supported by its sources.|Check each claim.
+RAG|Knowledge graph|Facts stored as things and relations.|Good for questions that need several steps.
+Agents|Agent|A model that chooses actions in a loop to reach a goal.|Use a workflow if the steps are known.
+Agents|Tool calling|The model writes a request and your code runs it.|The model never acts by itself.
+Agents|Harness|The code around the model: tools, permissions, limits, logs.|Safety belongs here.
+Agents|MCP|A common protocol that connects AI apps to tools and data.|Built on JSON-RPC.
+Agents|A2A|A protocol for agents to find and work with other agents.|Different from MCP, which connects tools.
+Agents|Human in the loop|A person approves or corrects at chosen points.|Show exactly what will happen.
+Agents|Checkpoint|A saved state from which work can continue.|Also useful for looking back.
+Agents|Context rot|Falling quality as the context fills up.|Smaller and sharper is better.
+Agents|Trace|A record of every step of one run.|Without it, debugging is guessing.
+Automation|Webhook|A message that another system sends when something happens.|Verify the signature.
+Automation|RPA|Robots that use software through its screens, like a person.|Breaks when the screen changes.
+Automation|Queue|A waiting line for work.|Smooths out rushes.
+Automation|Dead letter queue|Where messages go that failed too often.|Somebody must look at it.
+Automation|Backoff|Waiting longer after each failure.|Add a random part.
+Automation|Circuit breaker|Stops calls to something that keeps failing.|Then tries once after a pause.
+Automation|OAuth|Lets an app act for you without knowing your password.|Give the smallest permission.
+Automation|CI/CD|Tests and releases that run by themselves on each change.|Small releases are safer.
+Evaluation|Golden dataset|Fixed cases with known good answers.|Include cases that must be refused.
+Evaluation|LLM-as-judge|One model scores another's answers.|Check the judge against people.
+Evaluation|Ablation|Removing a part to see what it was worth.|Do it for every added feature.
+Evaluation|Red teaming|Attacking your own system, with permission, to find weaknesses.|Write down what you tried.
+Evaluation|Benchmark|A shared test for comparing systems.|Can be learned by heart.
+Research|Hypothesis|A claim that a test could prove wrong.|If nothing could, it is not one.
+Research|Reproducibility|Others can repeat your result from what you published.|Share code, data and seeds.
+Research|Peer review|Other experts examine work before it is published.|A filter, not a guarantee.
+Research|AGI|A system with broad ability like a person's. Definitions differ.|No agreed test, and no agreement that it exists.
+Research|Alignment|Making a system do what people really want.|Harder than following orders.
+Research|Interpretability|Understanding what happens inside a model.|Early, active research.
+Quantum|Qubit|A unit whose state is two amplitudes until it is measured.|It is not "0 and 1 at once" in a useful everyday sense.
+Quantum|Superposition|A state that combines possibilities, each with an amplitude.|Measuring gives only one of them.
+Quantum|Entanglement|Linked qubits whose results cannot be described separately.|It does not send messages faster than light.
+Quantum|Decoherence|Loss of the quantum state through noise.|The main practical obstacle.
+Ethics|Bias|Systematic unfairness in data, model or use.|Compare results by group.
+Ethics|Consent|A free, informed and specific yes.|It can be withdrawn.
+Ethics|Data minimisation|Collect only what you need.|What you do not hold cannot leak.
+Product|MVP|The smallest version that tests whether people want it.|Small, not careless.
+Product|Unit economics|What one customer or one answer costs and earns.|AI answers have a real cost each time.
+Product|SLA|A promised level of service.|Promise less than you can deliver.

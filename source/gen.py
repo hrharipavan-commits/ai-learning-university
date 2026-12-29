@@ -1,6 +1,29 @@
 import json,re,sys
 import os;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import build as b
+def extra():
+    D=[];bad=0;n=0
+    for k,blk in enumerate(re.split(r'^@@ ',open(b.R+'/drills.txt').read(),flags=re.M)[1:],1):
+        head,body=blk.split('\n',1);topic,lv,title,sig=[x.strip() for x in head.split('|')]
+        top,sol=body.split('\n--\n');lines=top.split('\n');text=lines[0];tests=[x.split(' => ') for x in lines[1:] if x.strip()]
+        chk='\n'.join(f'check({a} == {e} and type({a}) == type({e}), {json.dumps("`"+a+"` gives `"+e+"`",ensure_ascii=False)})' for a,e in tests)
+        d=dict(id=re.sub(r'[^a-z0-9]+','',title.lower())[:18],topic=topic,level=int(lv),title=title,task=text,starter=f'def {sig}:\n    pass\n\nprint({tests[0][0]})',check=chk,solution=f'def {sig}:\n{sol.rstrip()}\n\nprint({tests[0][0]})')
+        o,r,e=b.run(None,d['solution'],chk);n+=len(r)
+        if e or not all(x[0] for x in r):print('DRILL',title,e,[x for x in r if not x[0]]);bad+=1
+        o,r,e=b.run(None,d['starter'],chk)
+        if not e and all(x[0] for x in r):print('DRILL starter passes',title);bad+=1
+        D.append(d)
+    assert len({d['id'] for d in D})==len(D)
+    B=[]
+    for x in open(b.R+'/bank.txt').read().splitlines():
+        t,q,o,w=[y.strip() for y in x[2:].split(' | ')];o=[y.strip() for y in o.split(' ; ')];assert len(o)==4,q
+        B.append(dict(t=t,q=q,o=o,why=w))
+    K=[]
+    for x in open(b.R+'/concepts.txt').read().splitlines():
+        a=x.split('|');assert len(a)==4,x;K.append(a)
+    assert len({a[1] for a in K})==len(K)
+    print('drills',len(D),'checks',n,'bank',len(B),'concepts',len(K),'problems',bad);assert not bad
+    return dict(drills=D,bank=B,concepts=K)
 def data():
     L=b.lessons();assert b.verify(L)==0
     for l in L:
@@ -29,7 +52,7 @@ def data():
     for s in S:
         for l in s['lessons']:
             if 'id' in l and l['t']!=T[l['id']]:print('title',l['t'],'|',T[l['id']])
-    return dict(schools=S,projects=P,order=order,lessons=L)
+    return dict(schools=S,projects=P,order=order,lessons=L,**extra())
 if __name__=='__main__':
     D=data();json.dump(D,open(os.path.join(b.R,'..','course.json'),'w'),ensure_ascii=False,indent=0)
     print(sum(len(s['lessons'])*s['hpl']+6 for s in D['schools']))

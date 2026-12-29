@@ -63,14 +63,14 @@ L|From symbols to statistics|explain why learning from data took over
 B|Schedule 30 people over 4 weeks under 8 hard rules, and explain every clash.
 S|5|C|Machine Learning|3|2,3,28|Train, compare and honestly evaluate models on real data.
 L|How a machine learns: fitting a line|train a model with your own gradient descent *a1
-L|Train, validation and test data|prove a model is not just memorising
+L|Train, validation and test data|prove a model is not just memorising *h1
 L|Linear and logistic regression|predict a number and a yes or no
-L|Metrics: accuracy, precision, recall, F1, ROC|pick the metric that matches the cost of a mistake
+L|Metrics: accuracy, precision, recall, F1, ROC|pick the metric that matches the cost of a mistake *h2
 L|Bias, variance, overfitting and regularisation|diagnose a model from its learning curve
-L|Decision trees and random forests|explain a prediction as a path of questions
+L|Decision trees and random forests|explain a prediction as a path of questions *h3
 L|Gradient boosting|win on table-shaped data
 L|Nearest neighbours, SVM and naive Bayes|know the simple rivals worth trying
-L|Clustering and dimensionality reduction|find groups and check they are real
+L|Clustering and dimensionality reduction|find groups and check they are real *h4
 L|Features, leakage and pipelines|find the column that quietly gives away the answer
 L|Semi-supervised and self-supervised learning|use data that has no labels
 L|Explainability and fairness|show which inputs drove a decision and who is harmed
@@ -79,13 +79,13 @@ B|A model scores 99%. Prove why it is useless, fix the leak and rebuild it.
 S|6|C|Deep Learning and Neural Networks|3.5|5|Build a neural network by hand, then train serious ones in PyTorch.
 L|One neuron from scratch|train a neuron and find what it cannot learn *a2
 L|Layers, activations and the forward pass|compute a two-layer network on paper
-L|Backpropagation, step by step|build a tiny automatic-gradient engine
+L|Backpropagation, step by step|build a tiny automatic-gradient engine *h7
 L|Losses, optimisers and learning rates|read a loss curve like a doctor reads an ECG
 L|PyTorch: tensors, modules and training loops|move your hand-built network to PyTorch
 L|Regularisation, normalisation and initialisation|make a deep network trainable
 L|Convolutional networks|recognise images and see what filters detect
 L|Recurrent networks and LSTMs|model a sequence and meet its limits
-L|Attention from scratch|compute query, key and value by hand
+L|Attention from scratch|compute query, key and value by hand *h8
 L|The Transformer, block by block|assemble a small GPT-style model
 L|Transfer learning and fine-tuning|adapt a large model with little data
 L|GPUs, memory and mixed precision|estimate whether a model fits
@@ -111,7 +111,7 @@ L|Anatomy of a prompt and instruction hierarchy|say which instruction wins and w
 L|Zero-shot, few-shot and choosing examples|improve results by changing examples only
 L|Structure, delimiters and roles|stop data being read as instructions
 L|Decomposition and reasoning summaries|break one hard request into checked steps
-L|Structured outputs and schemas|get valid JSON every time, or fail loudly
+L|Structured outputs and schemas|get valid JSON every time, or fail loudly *k1
 L|Tool and function calling|describe a tool so the model uses it correctly
 L|Multimodal prompting|ask precise questions about images and audio
 L|Templates, versions and change logs|roll back a prompt that got worse
@@ -120,7 +120,7 @@ L|Failure analysis|sort failures into causes and fix the biggest one
 B|Raise a prompt from 60% to 90% on hidden test cases without making it longer than the limit.
 S|9|E|Context Engineering|2.5|8|Decide what a model should see, remember and forget.
 L|What context is, and why the same model behaves differently|run one question with four contexts
-L|Token budgets|allocate a window like a household budget
+L|Token budgets|allocate a window like a household budget *k2
 L|Selecting and ranking context|choose the ten facts that matter
 L|Assembly and order|test how position changes answers
 L|Compression and compaction|shrink a long conversation without losing decisions
@@ -137,7 +137,7 @@ L|The execution loop and stop conditions|write a loop that always ends
 L|Tool execution and permissions|allow, ask or deny each action
 L|Sandboxing: files, shell and browser|limit the damage of a wrong action
 L|Sessions, checkpoints and resume|continue after a crash without repeating work
-L|Retries, timeouts and error recovery|know what is safe to try again
+L|Retries, timeouts and error recovery|know what is safe to try again *k4
 L|Hooks and policy enforcement|enforce a rule in code, not in a prompt
 L|Skills and subagents|load instructions only when needed
 L|Budgets for time, tokens and money|stop a runaway agent
@@ -152,7 +152,7 @@ L|Parsing PDFs, tables and scans|get clean text out of ugly files
 L|Chunking strategies|pick chunk size by measurement
 L|Embedding models|choose one for Indian languages by testing
 L|Vector databases and approximate search|explain what speed costs in accuracy
-L|Keyword, hybrid search and reranking|rescue questions that vectors miss
+L|Keyword, hybrid search and reranking|rescue questions that vectors miss *k3
 L|Query rewriting and multi-step retrieval|answer questions that need two documents
 L|Knowledge graphs and GraphRAG|know when relations beat similarity
 L|Measuring retrieval and groundedness|separate a search fault from a writing fault
@@ -163,7 +163,7 @@ S|12|A|Workflow Automation and iPaaS|2|1,3|Design automations that survive real,
 L|Triggers, actions and data flow|draw a workflow before opening a tool
 L|n8n: your first reliable workflow|build, test and name things clearly
 L|Expressions and data shaping|turn one system's format into another's
-L|Webhooks and APIs|connect a tool that has no ready-made node
+L|Webhooks and APIs|connect a tool that has no ready-made node *k5
 L|Authentication and OAuth|explain who is trusted, for what, until when
 L|Schedules, queues and rate limits|process 10,000 items without being blocked
 L|Errors, retries and idempotency|run twice, charge once
@@ -200,7 +200,7 @@ L|Agent security|stop a web page from giving your agent orders
 B|An agent must finish 18 of 20 real tasks under a fixed budget, with no forbidden action.
 S|15|E|Protocols and Interoperability|2|3,14|Connect tools, models and agents through open standards.
 L|REST, webhooks, WebSockets and server-sent events|pick the right pipe for the job
-L|JSON-RPC|read and write the message format under MCP
+L|JSON-RPC|read and write the message format under MCP *k6
 L|MCP: hosts, clients, servers|explain tools, resources and prompts
 L|Build an MCP server|expose a safe tool and test it
 L|Build an MCP client|discover and call tools you did not write
@@ -238,7 +238,7 @@ L|Golden datasets|build 50 cases that represent real use
 L|Metrics for generated text|score without fooling yourself
 L|Model-as-judge and its limits|check the judge against people
 L|Human evaluation|write a guide two people can agree on
-L|Is the difference real?|compare two systems with a paired test
+L|Is the difference real?|compare two systems with a paired test *k8
 L|Evaluating RAG and agents|score each stage alone
 L|Red teaming|attack with permission and report clearly
 L|Traces, logs and metrics|follow one request through the system
@@ -374,8 +374,8 @@ L|pandas: tables in Python|reshape, group and join
 L|Exploratory analysis|find the surprise before modelling
 L|Visualisation with Matplotlib|make a chart ready to publish
 L|Sampling and bias in data|find who is missing
-L|A/B tests|plan the sample size before starting
-L|Correlation, causation and confounders|draw the cause diagram first
+L|A/B tests|plan the sample size before starting *h5
+L|Correlation, causation and confounders|draw the cause diagram first *h6
 L|Causal inference|estimate an effect without an experiment
 L|Regression for explanation|read coefficients without overclaiming
 L|Framing a machine learning problem|choose target, baseline and cost of error
@@ -403,7 +403,7 @@ L|Output parsers and structured output|validate and repair model output
 L|Tools in LangChain|wrap a function as a tool, with a schema
 L|Document loaders, splitters and vector stores|rebuild your own RAG in LangChain
 L|Retrievers and grounded chains|return the answer with its sources
-L|LangGraph: state, nodes and edges|draw an agent as a graph
+L|LangGraph: state, nodes and edges|draw an agent as a graph *k7
 L|Checkpoints, memory and human approval|pause, edit and resume a run
 L|Multi-agent graphs|route work without a tangle
 L|Streaming and async|show progress while the work runs

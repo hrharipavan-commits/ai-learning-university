@@ -1,0 +1,385 @@
+@@ Python | 1 | Fizz buzz | fizz(n)
+Return "fizz" for multiples of 3, "buzz" for multiples of 5, "fizzbuzz" for both, or else the number itself.
+fizz(3) => "fizz"
+fizz(10) => "buzz"
+fizz(30) => "fizzbuzz"
+fizz(7) => 7
+--
+    if n % 15 == 0:
+        return "fizzbuzz"
+    if n % 3 == 0:
+        return "fizz"
+    if n % 5 == 0:
+        return "buzz"
+    return n
+@@ Python | 1 | Count vowels | vowels(text)
+Count the letters a, e, i, o, u in a text. Capital letters count too.
+vowels("Education") => 5
+vowels("rhythm") => 0
+vowels("") => 0
+--
+    return sum(c in "aeiou" for c in text.lower())
+@@ Python | 1 | Palindrome | is_palindrome(text)
+Is the text the same forwards and backwards? Ignore spaces and capital letters.
+is_palindrome("Never odd or even") => True
+is_palindrome("Vizag") => False
+is_palindrome("") => True
+--
+    t = "".join(text.lower().split())
+    return t == t[::-1]
+@@ Python | 1 | Minutes to hours | clock(minutes)
+Turn minutes into text such as "2h 05m". Minutes always have two digits.
+clock(125) => "2h 05m"
+clock(59) => "0h 59m"
+clock(600) => "10h 00m"
+--
+    return f"{minutes // 60}h {minutes % 60:02d}m"
+@@ Python | 1 | Remove repeats, keep order | unique(items)
+Return the items without repeats, in the order of their first appearance.
+unique([3, 1, 3, 2, 1]) => [3, 1, 2]
+unique([]) => []
+unique(["a", "a"]) => ["a"]
+--
+    return list(dict.fromkeys(items))
+@@ Python | 2 | Second largest | second(numbers)
+Return the second largest different value, or None if there is none.
+second([4, 9, 9, 7]) => 7
+second([5, 5]) => None
+second([-3, -1, -2]) => -2
+--
+    s = sorted(set(numbers))
+    return s[-2] if len(s) > 1 else None
+@@ Python | 2 | Group by first letter | by_letter(names)
+Return a dictionary of capital first letter to the list of names, in the given order. Skip empty names.
+by_letter(["asha", "Arjun", "ravi", ""]) => {"A": ["asha", "Arjun"], "R": ["ravi"]}
+by_letter([]) => {}
+--
+    out = {}
+    for n in names:
+        if n:
+            out.setdefault(n[0].upper(), []).append(n)
+    return out
+@@ Python | 2 | Balanced brackets | balanced(text)
+Do all brackets ( ) [ ] { } open and close in the right order? Ignore other characters.
+balanced("a(b[c]{d})") => True
+balanced("(]") => False
+balanced("((") => False
+balanced("") => True
+--
+    pairs, stack = {")": "(", "]": "[", "}": "{"}, []
+    for c in text:
+        if c in "([{":
+            stack.append(c)
+        elif c in pairs:
+            if not stack or stack.pop() != pairs[c]:
+                return False
+    return not stack
+@@ Python | 2 | Flatten | flatten(items)
+Turn nested lists of any depth into one flat list.
+flatten([1, [2, [3, []]], 4]) => [1, 2, 3, 4]
+flatten([]) => []
+--
+    out = []
+    for i in items:
+        out.extend(flatten(i) if isinstance(i, list) else [i])
+    return out
+@@ Python | 3 | Shorten repeats | compress(text)
+Write runs as letter and count: "aaab" becomes "a3b1".
+compress("aaab") => "a3b1"
+compress("abba") => "a1b2a1"
+compress("") => ""
+--
+    out, i = "", 0
+    while i < len(text):
+        j = i
+        while j < len(text) and text[j] == text[i]:
+            j += 1
+        out += f"{text[i]}{j - i}"
+        i = j
+    return out
+@@ Python | 3 | Merge meetings | merge_times(slots)
+Slots are (start, end) pairs. Join those that overlap or touch. Return them sorted, as a list of pairs.
+merge_times([(9, 10), (12, 13), (10, 11)]) => [(9, 11), (12, 13)]
+merge_times([(1, 9), (2, 3)]) => [(1, 9)]
+merge_times([]) => []
+--
+    out = []
+    for s, e in sorted(slots):
+        if out and s <= out[-1][1]:
+            out[-1] = (out[-1][0], max(e, out[-1][1]))
+        else:
+            out.append((s, e))
+    return out
+@@ Python | 3 | Longest run without repeats | longest(text)
+The length of the longest stretch of text in which no character repeats.
+longest("abcabcbb") => 3
+longest("bbbb") => 1
+longest("pwwkew") => 3
+longest("") => 0
+--
+    seen, start, best = {}, 0, 0
+    for i, c in enumerate(text):
+        if seen.get(c, -1) >= start:
+            start = seen[c] + 1
+        seen[c] = i
+        best = max(best, i - start + 1)
+    return best
+@@ Numbers | 1 | Percentage change | change(old, new)
+Percentage change, rounded to 1 decimal. Return None if old is 0.
+change(80, 100) => 25.0
+change(100, 80) => -20.0
+change(0, 5) => None
+--
+    return round((new - old) / old * 100, 1) if old else None
+@@ Numbers | 1 | Median | median(numbers)
+The middle value after sorting. With an even count, the average of the two middle values.
+median([5, 1, 9]) => 5
+median([4, 1, 3, 2]) => 2.5
+median([7]) => 7
+--
+    s = sorted(numbers)
+    m = len(s) // 2
+    return s[m] if len(s) % 2 else (s[m - 1] + s[m]) / 2
+@@ Numbers | 2 | Weighted average | weighted(pairs)
+Pairs are (value, weight). Return the weighted average rounded to 2 decimals, or None if the weights add up to 0.
+weighted([(90, 10), (60, 90)]) => 63.0
+weighted([(5, 1)]) => 5.0
+weighted([]) => None
+--
+    w = sum(b for _, b in pairs)
+    return round(sum(a * b for a, b in pairs) / w, 2) if w else None
+@@ Numbers | 2 | Standard deviation | spread(numbers)
+The population standard deviation, rounded to 3 decimals.
+spread([2, 4, 4, 4, 5, 5, 7, 9]) => 2.0
+spread([5, 5]) => 0.0
+spread([1, 2]) => 0.5
+--
+    m = sum(numbers) / len(numbers)
+    return round((sum((x - m) ** 2 for x in numbers) / len(numbers)) ** 0.5, 3)
+@@ Numbers | 3 | Compound growth | years_to_double(rate)
+Money grows by rate per cent a year. How many whole years until it has at least doubled?
+years_to_double(100) => 1
+years_to_double(10) => 8
+years_to_double(7) => 11
+--
+    money, n = 1.0, 0
+    while money < 2:
+        money *= 1 + rate / 100
+        n += 1
+    return n
+@@ Data | 1 | Count values | tally(items)
+A dictionary of each item to how often it appears.
+tally(["a", "b", "a"]) => {"a": 2, "b": 1}
+tally([]) => {}
+--
+    out = {}
+    for i in items:
+        out[i] = out.get(i, 0) + 1
+    return out
+@@ Data | 1 | Clean a phone number | phone(text)
+Keep only digits. Return the last 10 digits, or None if there are fewer than 10.
+phone("+91 98480-12345") => "9848012345"
+phone("098480 12345") => "9848012345"
+phone("12345") => None
+--
+    d = "".join(c for c in text if c.isdigit())
+    return d[-10:] if len(d) >= 10 else None
+@@ Data | 2 | Newest row per id | newest(rows)
+Rows are (id, version, value). Return a dictionary of id to the value with the highest version.
+newest([(1, 1, "a"), (1, 3, "c"), (1, 2, "b"), (2, 1, "x")]) => {1: "c", 2: "x"}
+newest([]) => {}
+--
+    best = {}
+    for i, v, x in rows:
+        if i not in best or v > best[i][0]:
+            best[i] = (v, x)
+    return {i: x for i, (_, x) in best.items()}
+@@ Data | 2 | Left join by hand | left_join(people, pay)
+people is a list of (id, name). pay is a dictionary of id to amount. Return (name, amount) for everybody, with 0 where there is no payment.
+left_join([(1, "Asha"), (2, "Ravi")], {1: 500, 9: 7}) => [("Asha", 500), ("Ravi", 0)]
+left_join([], {1: 5}) => []
+--
+    return [(n, pay.get(i, 0)) for i, n in people]
+@@ Data | 2 | Running total | running(numbers)
+A list in which each value is the sum so far.
+running([5, 3, 2]) => [5, 8, 10]
+running([]) => []
+--
+    out, t = [], 0
+    for n in numbers:
+        t += n
+        out.append(t)
+    return out
+@@ Data | 2 | Funnel | funnel(counts)
+Counts for each stage. Return the percentage that moved on from each stage to the next, rounded to 1 decimal. Use 0.0 after an empty stage.
+funnel([400, 180, 63]) => [45.0, 35.0]
+funnel([10, 0, 0]) => [0.0, 0.0]
+funnel([5]) => []
+--
+    return [round(b / a * 100, 1) if a else 0.0 for a, b in zip(counts, counts[1:])]
+@@ Data | 3 | Reconcile two systems | reconcile(source, target)
+Both are dictionaries of id to amount. Return (missing ids, extra ids, different ids), each sorted. Missing means that it is not in the target.
+reconcile({1: 5, 2: 6, 3: 7}, {2: 6, 3: 9, 4: 1}) => ([1], [4], [3])
+reconcile({}, {}) => ([], [], [])
+--
+    both = set(source) & set(target)
+    return sorted(set(source) - both), sorted(set(target) - both), sorted(i for i in both if source[i] != target[i])
+@@ Data | 3 | Longest streak | streak(days)
+days are day numbers, unsorted and perhaps repeated. Return the length of the longest run of days in a row.
+streak([5, 1, 2, 3, 9, 2]) => 3
+streak([]) => 0
+streak([4]) => 1
+--
+    s, best = set(days), 0
+    for d in s:
+        if d - 1 not in s:
+            n = 1
+            while d + n in s:
+                n += 1
+            best = max(best, n)
+    return best
+@@ Machine learning | 1 | Accuracy | accuracy(truth, pred)
+The share of right predictions, rounded to 2 decimals.
+accuracy([1, 0, 1, 1], [1, 1, 1, 0]) => 0.5
+accuracy([1], [1]) => 1.0
+--
+    return round(sum(t == p for t, p in zip(truth, pred)) / len(truth), 2)
+@@ Machine learning | 1 | Mean squared error | mse(truth, pred)
+The average of the squared errors.
+mse([3, 5], [2, 7]) => 2.5
+mse([1], [1]) => 0.0
+--
+    return sum((t - p) ** 2 for t, p in zip(truth, pred)) / len(truth)
+@@ Machine learning | 2 | Nearest neighbour | nearest(train, x)
+train is a list of (number, label). Return the label of the number closest to x. On a tie, the first in the list.
+nearest([(1, "low"), (10, "high")], 3) => "low"
+nearest([(1, "low"), (10, "high")], 8) => "high"
+nearest([(2, "a"), (4, "b")], 3) => "a"
+--
+    return min(train, key=lambda t: abs(t[0] - x))[1]
+@@ Machine learning | 2 | One-hot encoding | one_hot(values)
+Return (sorted categories, rows of 0 and 1).
+one_hot(["b", "a", "b"]) => (["a", "b"], [[0, 1], [1, 0], [0, 1]])
+one_hot([]) => ([], [])
+--
+    cats = sorted(set(values))
+    return cats, [[int(v == c) for c in cats] for v in values]
+@@ Machine learning | 2 | Seasonal baseline | baseline(history, season, ahead)
+Forecast `ahead` values by repeating the last full season.
+baseline([1, 2, 3, 4, 5, 6], 3, 4) => [4, 5, 6, 4]
+baseline([7], 1, 2) => [7, 7]
+--
+    last = history[-season:]
+    return [last[i % season] for i in range(ahead)]
+@@ Machine learning | 3 | Slope of the best line | slope(x, y)
+The slope of the least squares line, rounded to 3 decimals. Return 0.0 if x never varies.
+slope([1, 2, 3], [2, 4, 6]) => 2.0
+slope([1, 2, 3], [3, 3, 3]) => 0.0
+slope([1, 1], [2, 5]) => 0.0
+slope([0, 1, 2], [1, 0, 2]) => 0.5
+--
+    mx, my = sum(x) / len(x), sum(y) / len(y)
+    b = sum((a - mx) ** 2 for a in x)
+    return round(sum((a - mx) * (c - my) for a, c in zip(x, y)) / b, 3) if b else 0.0
+@@ LLM and RAG | 1 | Fill a template | fill(template, values)
+Replace each {name} in the template with its value. Leave unknown names as they are.
+fill("Hi {name}, {x}", {"name": "Asha"}) => "Hi Asha, {x}"
+fill("no blanks", {}) => "no blanks"
+--
+    for k, v in values.items():
+        template = template.replace("{" + k + "}", str(v))
+    return template
+@@ LLM and RAG | 1 | Cost of a call | cost(tokens_in, tokens_out, price_in, price_out)
+Prices are for a million tokens. Return the cost rounded to 4 decimals.
+cost(2000, 500, 3, 15) => 0.0135
+cost(0, 0, 3, 15) => 0.0
+--
+    return round((tokens_in * price_in + tokens_out * price_out) / 1_000_000, 4)
+@@ LLM and RAG | 2 | Chunks with overlap | chunk(words, size, overlap)
+Cut a list of words into chunks. Each new chunk starts size - overlap further on. Stop once the last word is included.
+chunk(list("abcdefg"), 4, 1) => [list("abcd"), list("defg")]
+chunk(list("abc"), 5, 2) => [list("abc")]
+chunk([], 3, 1) => []
+--
+    out, i = [], 0
+    while i < len(words):
+        out.append(words[i:i + size])
+        if i + size >= len(words):
+            break
+        i += size - overlap
+    return out
+@@ LLM and RAG | 2 | Mask personal data | mask(text)
+Replace every word that contains @ with [email], and every word made of exactly 10 digits with [phone]. Words are separated by single spaces.
+mask("call 9848012345 or a@x.in now") => "call [phone] or [email] now"
+mask("room 42") => "room 42"
+--
+    return " ".join("[email]" if "@" in w else "[phone]" if w.isdigit() and len(w) == 10 else w for w in text.split(" "))
+@@ LLM and RAG | 2 | Unsupported numbers | unsupported(answer, source)
+Return the numbers in the answer that do not appear in the source, in order. A number is a word made only of digits.
+unsupported("leave is 12 days and 5 more", "casual leave is 12 days") => ["5"]
+unsupported("no numbers", "x") => []
+--
+    known = set(source.split())
+    return [w for w in answer.split() if w.isdigit() and w not in known]
+@@ LLM and RAG | 3 | Majority answer | consensus(answers, need)
+Return the most common answer if its share is at least `need`, or else None. Ignore outer spaces and capital letters, and return the lower-case form.
+consensus(["Yes", "yes ", "no"], 0.6) => "yes"
+consensus(["a", "b"], 0.6) => None
+consensus([], 0.5) => None
+--
+    a = [x.strip().lower() for x in answers]
+    if not a:
+        return None
+    top = max(set(a), key=a.count)
+    return top if a.count(top) / len(a) >= need else None
+@@ Agents and automation | 1 | Allowed tool | permitted(tool, allow, deny)
+A tool may run if it is in allow and not in deny. Deny always wins.
+permitted("read", ["read", "send"], ["send"]) => True
+permitted("send", ["read", "send"], ["send"]) => False
+permitted("fly", ["read"], []) => False
+--
+    return tool in allow and tool not in deny
+@@ Agents and automation | 2 | Same call three times | stuck(calls)
+Return True if the last three calls are equal.
+stuck(["a", "b", "b", "b"]) => True
+stuck(["b", "b", "a", "b"]) => False
+stuck(["b", "b"]) => False
+--
+    return len(calls) >= 3 and calls[-1] == calls[-2] == calls[-3]
+@@ Agents and automation | 2 | Rate limit | allowed(times, now, limit, window)
+times are past call times. May a call happen now, if at most `limit` calls are allowed in the last `window` seconds? A call exactly `window` seconds ago no longer counts.
+allowed([1, 5, 9], 10, 3, 10) => False
+allowed([0, 5, 9], 10, 3, 10) => True
+allowed([], 0, 1, 60) => True
+--
+    return sum(now - t < window for t in times) < limit
+@@ Agents and automation | 3 | Order of tasks | plan(needs)
+needs is a dictionary of task to the list of tasks that must come first. Return an order that works, always choosing the alphabetically first task that is ready. Return None if there is a circle.
+plan({"load": ["clean"], "clean": ["extract"], "extract": []}) => ["extract", "clean", "load"]
+plan({"b": [], "a": []}) => ["a", "b"]
+plan({"a": ["b"], "b": ["a"]}) => None
+--
+    done = []
+    while len(done) < len(needs):
+        ready = sorted(t for t in needs if t not in done and all(n in done for n in needs[t]))
+        if not ready:
+            return None
+        done.append(ready[0])
+    return done
+@@ Agents and automation | 3 | Dead letter | process(items, func, tries)
+Run func on each item, up to `tries` times when it raises. Return (results, dead), where dead lists the items that never worked.
+process([1, 2], lambda x: x * 2, 1) => ([2, 4], [])
+process([1, 0], lambda x: 1 // x, 3) => ([1], [0])
+process([], len, 2) => ([], [])
+--
+    results, dead = [], []
+    for item in items:
+        for _ in range(tries):
+            try:
+                results.append(func(item))
+                break
+            except Exception:
+                continue
+        else:
+            dead.append(item)
+    return results, dead

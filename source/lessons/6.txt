@@ -1,0 +1,1461 @@
+@@ k1 | lesson | Structured outputs and schemas | 50
+%%why
+People can read a messy answer. Programs cannot. The moment an AI's reply feeds another system, it must have a fixed shape, and your code must refuse anything else.
+%%simple
+A **schema** describes the allowed shape: which fields, which types, which values. Give it to the model, then check the reply against it. If it does not fit, repair it or stop. Never guess.
+%%analogy
+A railway form has boxes: name, age, class. "I would like to travel soon" does not fit any box, so the clerk hands it back and says which box is empty.
+%%tech
+Three levels of safety: ask for JSON in the prompt (weakest), use the provider's structured output feature, which limits what can be generated (stronger), and validate in your own code (always).
+
+A schema checks **shape**, not **truth**. `{"age": 212}` may have the right type and still be wrong. Add range rules, and ask the source.
+%%flow
+Schema | Fields, types, choices
+Model | Writes JSON
+Validate | Your code checks
+Repair | Send the exact error, once or twice
+Accept or stop | Never guess
+%%inside
+Give the model a way to be honest. If a field may be unknown, allow `null` and say when to use it. If every field is required, the model will invent something to fill the box.
+
+When you ask for a repair, send the errors and not only "wrong, try again". "age: expected whole number, got text" is enough for most repairs.
+%%predict
+import json
+reply = '{"name": "Asha", "age": "29"}'
+data = json.loads(reply)
+print(isinstance(data["age"], int))
+print(isinstance(True, int))
+%%task
+Write `validate(data, schema)`. It returns a **list of error texts**, empty if all is well, in the order of the schema.
+
+A schema is a dictionary of field to rules: `type` (`"text"`, `"int"` or `"list"`), and optionally `choices`, `min`, `max`, `optional` (may be missing or `None`).
+
+- Missing or `None`: `"name: missing"`. Wrong type: `"age: expected int"`. `True` is not an int.
+- Not in choices: `"level: not allowed"`. Out of range: `"age: out of range"`.
+- Fields that are not in the schema, after the others and in alphabetical order: `"extra: unknown field"`.
+- If data is not a dictionary: `["not an object"]`.
+%%starter
+def validate(data, schema):
+    return []
+
+schema = {
+    "name": {"type": "text"},
+    "age": {"type": "int", "min": 18, "max": 100},
+    "level": {"type": "text", "choices": ["junior", "senior"]},
+    "notes": {"type": "text", "optional": True},
+}
+print(validate({"name": "Asha", "age": "29", "level": "boss"}, schema))
+%%check
+_s = {"name": {"type": "text"}, "age": {"type": "int", "min": 18, "max": 100}, "level": {"type": "text", "choices": ["junior", "senior"]}, "notes": {"type": "text", "optional": True}}
+_g = {"name": "Asha", "age": 29, "level": "senior"}
+check(validate(_g, _s) == [] and validate({**_g, "notes": None}, _s) == [], "good data passes, with or without the optional field")
+check(validate({"name": "Asha", "age": "29", "level": "boss"}, _s) == ["age: expected int", "level: not allowed"], "wrong type and wrong choice are both reported")
+check(validate({**_g, "age": 212}, _s) == ["age: out of range"] and validate({**_g, "age": True}, _s) == ["age: expected int"], "range is checked, and True is not a number")
+check(validate({"age": 18, "level": "junior", "zeta": 1, "alpha": 2}, _s) == ["name: missing", "alpha: unknown field", "zeta: unknown field"], "missing and unknown fields are named")
+check(validate([1], _s) == ["not an object"], "a list is not an object")
+check(validate({"tags": "a"}, {"tags": {"type": "list"}}) == ["tags: expected list"], "lists are checked")
+%%solution
+def validate(data, schema):
+    if not isinstance(data, dict):
+        return ["not an object"]
+    types = {"text": str, "int": int, "list": list}
+    errors = []
+    for field, rule in schema.items():
+        value = data.get(field)
+        if value is None:
+            if not rule.get("optional"):
+                errors.append(f"{field}: missing")
+            continue
+        if not isinstance(value, types[rule["type"]]) or isinstance(value, bool):
+            errors.append(f"{field}: expected {rule['type']}")
+        elif "choices" in rule and value not in rule["choices"]:
+            errors.append(f"{field}: not allowed")
+        elif ("min" in rule and value < rule["min"]) or ("max" in rule and value > rule["max"]):
+            errors.append(f"{field}: out of range")
+    for field in sorted(set(data) - set(schema)):
+        errors.append(f"{field}: unknown field")
+    return errors
+
+schema = {
+    "name": {"type": "text"},
+    "age": {"type": "int", "min": 18, "max": 100},
+    "level": {"type": "text", "choices": ["junior", "senior"]},
+    "notes": {"type": "text", "optional": True},
+}
+print(validate({"name": "Asha", "age": "29", "level": "boss"}, schema))
+%%hints
+Keep a dictionary from "text", "int" and "list" to str, int and list.
+Handle None first, then type, then choices, then range. Use elif so that each field gives one error.
+sorted(set(data) - set(schema)) lists the unknown fields.
+%%real
+Libraries such as Pydantic do this work for you in production. You now know what they check and what they cannot: whether the content is true.
+%%mistakes
+Taking JSON out of a chatty reply with clever text cutting, in place of refusing it.
+Making every field required, which invites invention.
+Retrying without a limit.
+%%bugtext
+This loop should try at most 3 times and then raise ValueError. It returns the last bad answer as if it were good. Fix it.
+%%bug
+import json
+
+def ask(model, tries=3):
+    for _ in range(tries):
+        reply = model()
+        try:
+            return json.loads(reply)
+        except json.JSONDecodeError:
+            pass
+    return reply
+
+replies = iter(["oops", "{bad", "still bad"])
+print(ask(lambda: next(replies)))
+%%bugcheck
+def _m(seq):
+    it = iter(seq)
+    return lambda: next(it)
+check(ask(_m(["x", '{"a": 1}'])) == {"a": 1}, "a good second reply is returned")
+try:
+    ask(_m(["x", "y", "z", '{"a": 1}'])); _ok = False
+except ValueError as e:
+    _ok = True
+check(_ok, "after three bad replies it raises ValueError")
+%%bugfix
+import json
+
+def ask(model, tries=3):
+    for _ in range(tries):
+        reply = model()
+        try:
+            return json.loads(reply)
+        except json.JSONDecodeError:
+            pass
+    raise ValueError(f"no valid JSON after {tries} tries")
+
+replies = iter(["oops", '{"ok": true}'])
+print(ask(lambda: next(replies)))
+%%quiz
+? A reply passes your schema. You know that
+- it is true
++ it has the right shape
+- it came from a large model
+! Shape and truth are different checks.
+? A field may be unknown. Best design?
++ Allow null and explain when to use it
+- Make it required
+- Leave it out of the documents
+! An honest exit reduces invention.
+? What should a repair request contain?
+- Only "try again"
+- A larger model
++ The exact list of errors
+! Precise errors are easy to repair.
+%%explain
+Explain why "please reply in JSON" is not enough for a payroll system.
+%%rubric
+A request can be ignored; validation in code; wrong shape or invented values cause harm; stop or ask a person.
+%%challenge
+Extend `validate` so that a list can say what its items must be, for example a list of texts.
+%%research
+Constrained generation guarantees a shape by removing impossible next tokens. Some studies report that strict formats can hurt reasoning on certain tasks, and others disagree. Letting the model think first and format afterwards is a common compromise.
+%%notes
+Shape is not truth.
+Allow "unknown".
+Validate, repair with exact errors, then stop.
+%%read
+JSON Schema | https://json-schema.org/learn
+
+@@ k2 | lesson | Token budgets | 45
+%%why
+A context window is limited, costs money and gets worse when it is crowded. Deciding what goes in is an engineering decision, not an accident.
+%%simple
+Think of the window as a suitcase. The rules and the question must go in. After that, choose the most useful things per kilogram, and leave space for the answer.
+%%analogy
+A household budget. Rent first, then food, then what remains by importance. Nobody starts with fireworks and hopes that the rent will fit.
+%%tech
+Window = system rules + tools + memory + retrieved text + history + question + **reserved output**. If you forget the last part, the answer is cut off.
+
+Four levers: **select** (only relevant parts), **order** (important things first or last), **compress** (summarise old turns) and **isolate** (give a subtask its own context).
+%%flow
+Limit | 8,000 tokens
+Reserve | 1,000 for the answer
+Must have | Rules and question
+Fill | Best value first
+Drop | Log what was left out
+%%inside
+Measured quality often falls as the context grows, even when the window has room. People call this **context rot**. So the aim is not to fill the window. It is the smallest set that still answers well.
+
+Many providers charge less for a repeated beginning, which is called **prompt caching**. So put stable parts first (rules, tools) and changing parts last (date, question). One changing word at the top cancels the saving.
+%%predict
+price_in, price_out = 3.0, 15.0      # sample prices for a million tokens
+tokens_in, tokens_out, calls = 6000, 500, 10000
+cost = calls * (tokens_in * price_in + tokens_out * price_out) / 1_000_000
+print(cost)
+print(calls * (2000 * price_in + tokens_out * price_out) / 1_000_000)
+%%task
+- `pack(items, limit, reserve)`: items have `name`, `tokens`, `value`, and `must` (True or False). Space is `limit − reserve`. All `must` items go in. If they do not fit, raise `ValueError("must items do not fit")`. Then add the others by **value per token**, highest first, whenever they fit. Return `(names, dropped)`, both in the original order.
+- `trim_history(turns, space)`: turns are `(text, tokens)`, oldest first. Keep the newest that fit without a gap, oldest first in the result.
+%%starter
+def pack(items, limit, reserve):
+    return [], []
+
+def trim_history(turns, space):
+    return turns
+
+items = [
+    {"name": "rules", "tokens": 300, "value": 0, "must": True},
+    {"name": "handbook", "tokens": 5000, "value": 50, "must": False},
+    {"name": "leave page", "tokens": 400, "value": 40, "must": False},
+    {"name": "question", "tokens": 50, "value": 0, "must": True},
+]
+print(pack(items, 2000, 500))
+%%check
+_i = [{"name": "rules", "tokens": 300, "value": 0, "must": True}, {"name": "handbook", "tokens": 5000, "value": 50, "must": False}, {"name": "leave page", "tokens": 400, "value": 40, "must": False}, {"name": "question", "tokens": 50, "value": 0, "must": True}]
+check(pack(_i, 2000, 500) == (["rules", "leave page", "question"], ["handbook"]), "the small useful page wins over the huge handbook")
+_j = [{"name": "a", "tokens": 6, "value": 6, "must": False}, {"name": "b", "tokens": 5, "value": 10, "must": False}, {"name": "c", "tokens": 4, "value": 2, "must": False}]
+check(pack(_j, 10, 0) == (["b", "c"], ["a"]), "if one does not fit, it tries the next")
+check(pack(_i, 100000, 0)[1] == [], "everything fits when there is room")
+try:
+    pack(_i, 600, 300); _ok = False
+except ValueError:
+    _ok = True
+check(_ok, "must items that do not fit raise ValueError")
+_t = [("old", 5), ("big", 50), ("new", 5), ("newest", 5)]
+check(trim_history(_t, 20) == [("new", 5), ("newest", 5)], "keeps the newest turns with no gap")
+check(trim_history(_t, 0) == [] and trim_history(_t, 100) == _t, "no space and plenty of space")
+%%solution
+def pack(items, limit, reserve):
+    space = limit - reserve
+    chosen = {i["name"] for i in items if i["must"]}
+    space -= sum(i["tokens"] for i in items if i["must"])
+    if space < 0:
+        raise ValueError("must items do not fit")
+    rest = [i for i in items if not i["must"]]
+    for i in sorted(rest, key=lambda i: -i["value"] / i["tokens"]):
+        if i["tokens"] <= space:
+            chosen.add(i["name"])
+            space -= i["tokens"]
+    names = [i["name"] for i in items]
+    return [n for n in names if n in chosen], [n for n in names if n not in chosen]
+
+def trim_history(turns, space):
+    kept = []
+    for turn in reversed(turns):
+        if turn[1] > space:
+            break
+        kept.append(turn)
+        space -= turn[1]
+    return kept[::-1]
+
+items = [
+    {"name": "rules", "tokens": 300, "value": 0, "must": True},
+    {"name": "handbook", "tokens": 5000, "value": 50, "must": False},
+    {"name": "leave page", "tokens": 400, "value": 40, "must": False},
+    {"name": "question", "tokens": 50, "value": 0, "must": True},
+]
+print(pack(items, 2000, 500))
+%%hints
+Subtract the reserve and the must items first. If the result is negative, raise.
+Sort the others by -value / tokens and add each one that fits.
+For history, walk backwards and stop at the first turn that does not fit.
+%%real
+In the prediction example, sending 2,000 tokens in place of 6,000 cuts the bill by nearly half. Often the answers also improve, because less noise reaches the model.
+%%mistakes
+Forgetting to reserve space for the answer.
+Trimming the oldest messages when they contain the user's main decision. Save decisions to a record.
+Putting today's date in the first line and losing the cache.
+%%bugtext
+This assistant forgets the safety rules in long chats, because it drops the oldest messages first and the rules are the oldest. Fix it: the first message always stays.
+%%bug
+def fit(messages, max_messages):
+    return messages[-max_messages:]
+
+chat = ["RULES", "u1", "a1", "u2", "a2"]
+print(fit(chat, 3))
+%%bugcheck
+_c = ["RULES", "u1", "a1", "u2", "a2"]
+check(fit(_c, 3) == ["RULES", "u2", "a2"], "the rules stay with the newest messages")
+check(fit(_c, 9) == _c, "a short chat is unchanged and nothing is repeated")
+check(fit(_c, 1) == ["RULES"], "with room for one, the rules win")
+%%bugfix
+def fit(messages, max_messages):
+    if len(messages) <= max_messages:
+        return messages
+    rest = max_messages - 1
+    return messages[:1] + (messages[-rest:] if rest else [])
+
+chat = ["RULES", "u1", "a1", "u2", "a2"]
+print(fit(chat, 3))
+%%quiz
+? The window has plenty of room. Should you add 40 more documents?
+- Yes, more is safer
++ Only if a test shows better answers
+- Yes, it is free
+! Extra text costs money and can hide the useful part.
+? For prompt caching, stable text belongs
++ at the beginning
+- at the end
+- in the middle
+! The cache matches from the start until the first difference.
+? The answer stops in the middle of a sentence. First check
+- the temperature
+- the spelling
++ the space reserved for the output
+! The model ran out of room.
+%%explain
+Explain to a colleague why pasting the entire 200-page manual gives worse answers than two good pages.
+%%rubric
+Noise hides signal; quality falls with crowding; cost and delay; choose by relevance and test.
+%%challenge
+Design the budget for an HR assistant with a window of 32,000 tokens. Give each part a number and a reason.
+%%research
+Work on long contexts found that models used information at the start and end better than in the middle ("Lost in the Middle", 2023). Newer models have improved. How to measure true use of long context, beyond finding one planted sentence, is still debated.
+%%notes
+Reserve the answer first.
+Value per token, not value.
+Stable first, changing last.
+%%read
+Lost in the Middle: How Language Models Use Long Contexts | https://arxiv.org/abs/2307.03172
+
+@@ k3 | lesson | Keyword, hybrid search and reranking | 55
+%%why
+Embeddings miss exact things such as "form 16" or "error E-204". Keywords miss meaning. Good search uses both, and then looks at the best results a second time.
+%%simple
+Run two searches and join the two ranked lists. A document that is high in both should win. Then a slower, more careful judge reorders the short list.
+%%analogy
+Hiring. One person shortlists by exact qualifications, another by overall fit. You join the lists, then interview only the top ten, because interviews are slow.
+%%tech
+**BM25** is the classic keyword score. Rare words count more, repeated words help less each time, and long documents are slightly penalised.
+
+To join lists, use **reciprocal rank fusion**: each list gives a document 1 ÷ (60 + its place), and you add these up. It uses places and not scores, because scores from different systems cannot be compared.
+
+A **reranker** reads the question and one document together. It is more accurate and much slower, so it is used on perhaps the top 50.
+%%flow
+Question | "E-204 on login"
+Keywords | Finds the exact code
+Vectors | Finds "cannot sign in"
+Fusion | One joined list
+Rerank | Careful look at the top 50
+%%inside
+In BM25 a word's part is idf × f × (k + 1) ÷ (f + k × (1 − b + b × length ÷ average length)), with f the count in the document, k near 1.5 and b near 0.75. As f grows, the fraction levels off. So writing "salary" fifty times does not win.
+
+Measure search with **recall at k** (is the right document in the top k?) and **MRR** (1 ÷ the place of the first right one, averaged).
+%%predict
+k = 60
+keyword = ["A", "B", "C"]
+vector = ["C", "A", "D"]
+score = {}
+for ranking in (keyword, vector):
+    for place, doc in enumerate(ranking, 1):
+        score[doc] = score.get(doc, 0) + 1 / (k + place)
+print(sorted(score, key=score.get, reverse=True))
+%%task
+- `bm25(query, docs, k=1.5, b=0.75)`: a list of scores, one for each document. Lower case and `split()`. Use idf = `math.log(1 + (N - n + 0.5) / (n + 0.5))`, where n is the number of documents with the word. Count each different query word once.
+- `fuse(rankings, k=60)`: joined list of ids, best first. Ties in alphabetical order.
+- `mrr(results, right)`: results is a list of rankings and right a list of right ids. A miss counts 0.
+%%starter
+import math
+
+def bm25(query, docs, k=1.5, b=0.75):
+    return [0.0 for _ in docs]
+
+def fuse(rankings, k=60):
+    return rankings[0]
+
+def mrr(results, right):
+    return 0.0
+
+docs = ["error E-204 on login page", "cannot sign in to the portal", "login login login login help"]
+print([round(s, 2) for s in bm25("E-204 login", docs)])
+%%check
+_d = ["error E-204 on login page", "cannot sign in to the portal", "login login login login help"]
+_s = bm25("E-204 login", _d)
+check(_s[0] > _s[2] > _s[1] == 0, "the exact code beats repeated words, and no match scores 0")
+check(abs(bm25("a", ["a", "b"])[0] - math.log(1 + 1.5 / 1.5)) < 1e-9, "a simple case is exact")
+_x = bm25("w", ["w x x x", "w w x x", "w w w w"])
+check(_x[0] < _x[1] < _x[2] and _x[2] - _x[1] < _x[1] - _x[0], "each repeat helps less than the one before")
+check(fuse([["A", "B", "C"], ["C", "A", "D"]]) == ["A", "C", "B", "D"], "documents that are high in both lists win")
+check(fuse([["B"], ["A"]]) == ["A", "B"], "a tie is settled by name")
+check(abs(mrr([["a", "b"], ["b", "a"], ["c"]], ["a", "a", "a"]) - 0.5) < 1e-9, "MRR of places 1, 2 and a miss is 0.5")
+%%solution
+import math
+
+def bm25(query, docs, k=1.5, b=0.75):
+    split = [d.lower().split() for d in docs]
+    average = sum(len(d) for d in split) / len(split)
+    scores = [0.0] * len(docs)
+    for word in set(query.lower().split()):
+        n = sum(word in d for d in split)
+        idf = math.log(1 + (len(docs) - n + 0.5) / (n + 0.5))
+        for i, d in enumerate(split):
+            f = d.count(word)
+            scores[i] += idf * f * (k + 1) / (f + k * (1 - b + b * len(d) / average))
+    return scores
+
+def fuse(rankings, k=60):
+    score = {}
+    for ranking in rankings:
+        for place, doc in enumerate(ranking, 1):
+            score[doc] = score.get(doc, 0) + 1 / (k + place)
+    return sorted(score, key=lambda d: (-score[d], d))
+
+def mrr(results, right):
+    total = 0.0
+    for ranking, answer in zip(results, right):
+        if answer in ranking:
+            total += 1 / (ranking.index(answer) + 1)
+    return total / len(right)
+
+docs = ["error E-204 on login page", "cannot sign in to the portal", "login login login login help"]
+print([round(s, 2) for s in bm25("E-204 login", docs)])
+%%hints
+Split all documents first. Average length is needed once.
+For fuse, start from the prediction example and sort with key=lambda d: (-score[d], d).
+ranking.index(answer) + 1 is the place.
+%%real
+When a support search was changed from vectors only to hybrid, questions with product codes started to work. Nobody had noticed, because the test set contained no codes. Put every kind of question in your tests.
+%%mistakes
+Adding a BM25 score to a cosine score. They have different scales.
+Reranking all documents. It is far too slow.
+Improving search without measuring recall before and after.
+%%bugtext
+Recall at k should be the share of questions whose right document is in the top k. This always looks at the entire list. Fix it.
+%%bug
+def recall_at(results, right, k):
+    hits = sum(answer in ranking for ranking, answer in zip(results, right))
+    return hits / len(right)
+
+print(recall_at([["a", "b", "c"], ["b", "c", "a"]], ["a", "a"], 1))
+%%bugcheck
+_r = [["a", "b", "c"], ["b", "c", "a"]]
+check(recall_at(_r, ["a", "a"], 1) == 0.5, "top 1: one of two")
+check(recall_at(_r, ["a", "a"], 3) == 1.0, "top 3: both")
+%%bugfix
+def recall_at(results, right, k):
+    hits = sum(answer in ranking[:k] for ranking, answer in zip(results, right))
+    return hits / len(right)
+
+print(recall_at([["a", "b", "c"], ["b", "c", "a"]], ["a", "a"], 1))
+%%quiz
+? Which question most needs keyword search?
++ "What does form 16 contain?"
+- "How do I feel better at work?"
+- "Something about money troubles"
+! Exact names and codes are its strength.
+? Why does fusion use places and not scores?
+- Places are shorter
++ Scores from different systems are not comparable
+- Scores are secret
+! 0.8 from one and 12.4 from another say nothing about each other.
+? Why rerank only the top 50?
+- The rest are always wrong
+- Rerankers hold 50 rows
++ It is accurate but slow
+! Cheap search finds candidates, and careful reading chooses.
+%%explain
+Explain hybrid search to someone who asks "Why not just use embeddings?"
+%%rubric
+Embeddings miss exact terms; keywords miss meaning; combine by rank; measure with test questions.
+%%challenge
+Join your vector search from the similarity lesson with this BM25 and compare the MRR of all three on ten questions.
+%%research
+Learned sparse models try to have both: word-like vectors, with weights chosen by a network. Others keep one vector for each token and compare late. The best balance of quality, size and speed is still moving.
+%%notes
+Exact words and meaning are both needed.
+Join by place, not by score.
+Find cheaply, then judge carefully.
+%%read
+Retrieval-Augmented Generation, the 2020 paper | https://arxiv.org/abs/2005.11401
+
+@@ k4 | lesson | Retries, timeouts and error recovery | 50
+%%why
+Everything you call will fail one day: the model, the network, the database. Reliable systems are not those that never fail. They are those that fail well.
+%%simple
+Wait only so long (**timeout**). Try again if the fault may pass (**retry**), waiting longer each time (**backoff**). If it keeps failing, stop calling for a while (**circuit breaker**) and use a plan B (**fallback**).
+%%analogy
+Calling a busy doctor. You do not hold for two hours. You try after 1 minute, then 2, then 4. After five attempts you go to another clinic, and you do not press redial all night.
+%%tech
+Retry: timeouts, 429, 5xx. Never retry: 400, 401, 403, 404. They will fail in the same way.
+
+Add **jitter**, a random part, to the wait. Without it, a thousand clients that failed together come back together. Retry an **action** only if it is idempotent. "Send email" repeated is two emails.
+%%flow
+Call | With a timeout
+Fails | Can it pass by itself?
+Wait | 1, 2, 4 s + random
+Limit | Give up after n tries
+Fallback | Plan B or a clear message
+%%inside
+A circuit breaker has three states. **Closed**: calls pass. After several failures in a row it becomes **open**: calls are refused at once, which protects the other side and gives your user a quick answer. After a pause it is **half open**: one trial call decides.
+
+Retries multiply. If three layers each try three times, one click makes 27 calls. Retry in one layer only.
+%%predict
+waits = [min(1 * 2 ** n, 10) for n in range(6)]
+print(waits, sum(waits))
+print(3 ** 3)
+%%task
+- `call(func, tries, base, cap, sleep, rand)`: run `func()`. On `TimeoutError`, wait `min(base * 2**n, cap) * (0.5 + rand() / 2)` through `sleep(seconds)` and try again (n = 0, 1, …). After the last try, raise the error without waiting. Any other error is raised at once.
+- class `Breaker(limit, pause, clock)`: `.run(func)`. After `limit` failures **in a row** it is open for `pause` seconds: raise `RuntimeError("open")` without calling. When the pause is over, one trial is allowed: success closes it, failure opens it again. `clock()` gives the time.
+%%starter
+def call(func, tries=4, base=1, cap=10, sleep=lambda s: None, rand=lambda: 1.0):
+    return func()
+
+class Breaker:
+    def __init__(self, limit, pause, clock):
+        self.limit, self.pause, self.clock = limit, pause, clock
+
+    def run(self, func):
+        return func()
+
+print(call(lambda: "ok"))
+%%check
+def _maker(seq):
+    it, n = iter(seq), []
+    def f():
+        n.append(1)
+        v = next(it)
+        if isinstance(v, Exception):
+            raise v
+        return v
+    return f, n
+_w = []
+_f, _n = _maker([TimeoutError(), TimeoutError(), "ok"])
+check(call(_f, 4, 1, 10, _w.append, lambda: 1.0) == "ok" and _w == [1, 2], "waits 1 then 2 seconds, then succeeds")
+_w.clear()
+_f, _n = _maker([TimeoutError()] * 9)
+try:
+    call(_f, 5, 1, 3, _w.append, lambda: 0.0); _ok = False
+except TimeoutError:
+    _ok = True
+check(_ok and len(_n) == 5 and _w == [0.5, 1.0, 1.5, 1.5], "gives up after 5 tries, with jitter and a cap")
+_f, _n = _maker([ValueError("bad"), "ok"])
+try:
+    call(_f); _ok = False
+except ValueError:
+    _ok = len(_n) == 1
+check(_ok, "a fault that cannot pass is not retried")
+_t = [0]
+_b = Breaker(2, 30, lambda: _t[0])
+def _go(v):
+    f, n = _maker([v])
+    try:
+        return _b.run(f), len(n)
+    except Exception as e:
+        return str(e), len(n)
+_go(OSError("x")); _go("fine"); _go(OSError("x"))
+check(_go("fine") == ("fine", 1), "a success resets the count")
+_go(OSError("x")); _go(OSError("x"))
+check(_go("fine") == ("open", 0), "after two failures in a row it refuses without calling")
+_t[0] = 31
+check(_go(OSError("x")) == ("x", 1) and _go("fine") == ("open", 0), "a failed trial opens it again")
+_t[0] = 62
+check(_go("fine") == ("fine", 1) and _go("fine") == ("fine", 1), "a good trial closes it")
+%%solution
+def call(func, tries=4, base=1, cap=10, sleep=lambda s: None, rand=lambda: 1.0):
+    for n in range(tries):
+        try:
+            return func()
+        except TimeoutError:
+            if n == tries - 1:
+                raise
+            sleep(min(base * 2 ** n, cap) * (0.5 + rand() / 2))
+
+class Breaker:
+    def __init__(self, limit, pause, clock):
+        self.limit, self.pause, self.clock = limit, pause, clock
+        self.failures = 0
+        self.opened = None
+
+    def run(self, func):
+        if self.opened is not None and self.clock() - self.opened < self.pause:
+            raise RuntimeError("open")
+        try:
+            result = func()
+        except Exception:
+            self.failures += 1
+            if self.failures >= self.limit:
+                self.opened = self.clock()
+            raise
+        self.failures = 0
+        self.opened = None
+        return result
+
+print(call(lambda: "ok"))
+%%hints
+In call, use for n in range(tries) and catch only TimeoutError. On the last n, use raise.
+The breaker needs two facts: failures in a row, and the time it opened (or None).
+Do not reset the count when the pause ends. Then one more failure opens it again.
+%%real
+AI apps often fall back to a second model or a saved answer. Tell the user: "Showing yesterday's summary". Silent fallbacks turn into complaints that nobody can explain.
+%%mistakes
+No timeout at all. One stuck call then blocks everything.
+Retrying payments and emails without an idempotency key.
+Retrying in every layer.
+%%bugtext
+This retry hides real mistakes in the code: a wrong key is tried 3 times and then reported as "busy". Only TimeoutError should be retried. Fix it.
+%%bug
+def fetch(func, tries=3):
+    for _ in range(tries):
+        try:
+            return func()
+        except Exception:
+            pass
+    return "busy"
+
+def broken():
+    return {"a": 1}["b"]
+
+print(fetch(broken))
+%%bugcheck
+_n = []
+def _k():
+    _n.append(1)
+    return {}["b"]
+try:
+    fetch(_k); _ok = False
+except KeyError:
+    _ok = len(_n) == 1
+check(_ok, "a KeyError appears at once")
+def _t():
+    raise TimeoutError()
+check(fetch(_t) == "busy", "three timeouts still give 'busy'")
+%%bugfix
+def fetch(func, tries=3):
+    for _ in range(tries):
+        try:
+            return func()
+        except TimeoutError:
+            pass
+    return "busy"
+
+print(fetch(lambda: "ok"))
+%%quiz
+? Which error is worth retrying?
+- 401 not signed in
++ 503 service unavailable
+- 400 bad request
+! It may pass by itself. The others need a change.
+? What is jitter for?
++ To stop many clients retrying at the same moment
+- To make retries faster
+- To hide errors
+! Waves of retries can knock out a system that was just recovering.
+? A circuit breaker mainly protects
+- your password
++ a struggling service, and your users' time
+- the log files
+! It stops hopeless calls and answers quickly.
+%%explain
+Explain backoff, jitter and circuit breaker using a crowd at a ticket counter.
+%%rubric
+Backoff is waiting longer each time; jitter spreads people out; breaker closes the counter for a while; clear picture.
+%%challenge
+Add a total time limit to `call`, so that a user never waits longer than 8 seconds.
+%%research
+Agents add a new kind of failure: an action that succeeds but was wrong. Undoing it may need a compensating action, such as a refund. Planning such steps in advance, known as sagas in databases, is being tried for agents.
+%%notes
+Timeout, retry with backoff and jitter, breaker, fallback.
+Retry only what can pass, and only what is safe.
+Tell the user when plan B is in use.
+%%read
+HTTP 429 and Retry-After at MDN | https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429
+
+@@ k5 | lesson | Webhooks and APIs | 50
+%%why
+Asking "anything new?" every minute is slow and wasteful. A **webhook** lets the other system tell you. n8n, payment gateways and chat apps all work this way, and attackers know it too.
+%%simple
+You give another system a web address of yours. When something happens there, it sends you a message. Your job: check that it is genuine, note it, answer fast, and do the slow work later.
+%%analogy
+A courier rings your bell so that you need not check the gate all day. Before opening, you check the ID card. You sign quickly, because he has other houses, and unpack afterwards.
+%%tech
+**Genuine?** The sender signs the exact body with a shared secret, using **HMAC**. You compute the same and compare with `hmac.compare_digest`. **Fresh?** Check the time in the message, to stop an old one from being replayed. **Repeated?** Senders deliver *at least once*, so remember event ids.
+
+Answer 2xx within seconds. If you are slow, the sender thinks it failed and sends it again.
+%%flow
+Event | Payment received
+Sender | POST + signature
+Verify | HMAC and time
+Store | Seen this id?
+Reply 200 | Fast
+Work | From a queue, later
+%%inside
+HMAC mixes the secret and the message through a hash function. Without the secret, nobody can produce the right signature, and changing one letter of the body changes it completely.
+
+Always sign and check the **raw bytes** you received. If you parse the JSON and write it again, spaces may change and an honest signature will fail.
+%%predict
+import hmac, hashlib
+def sign(secret, body):
+    return hmac.new(secret.encode(), body.encode(), hashlib.sha256).hexdigest()
+a = sign("s3cret", '{"amount": 500}')
+print(a == sign("s3cret", '{"amount": 500}'))
+print(a == sign("s3cret", '{"amount": 900}'))
+print(len(a))
+%%task
+Write class `Receiver(secret, clock, max_age=300)` with `handle(body, headers)`, which returns a status code. `body` is text. Headers are `"x-time"` (seconds, as text) and `"x-signature"`.
+
+- The signature is HMAC-SHA256 of `time + "." + body`, in hex. Missing or wrong: 401.
+- Time more than `max_age` seconds away from `clock()`, in either direction: 401. A time that is not a number: 401.
+- Body is not JSON, or has no `id`: 400.
+- An id seen before: 200, and it is **not** queued again. New: add the parsed data to `self.queue` and return 200.
+%%starter
+import hashlib, hmac, json
+
+class Receiver:
+    def __init__(self, secret, clock, max_age=300):
+        self.secret, self.clock, self.max_age = secret, clock, max_age
+        self.queue = []
+
+    def handle(self, body, headers):
+        self.queue.append(json.loads(body))
+        return 200
+
+r = Receiver("s3cret", lambda: 1000)
+print(r.handle('{"id": "e1"}', {}))
+%%check
+def _sig(t, body, secret="k"):
+    return {"x-time": str(t), "x-signature": hmac.new(secret.encode(), f"{t}.{body}".encode(), hashlib.sha256).hexdigest()}
+_r = Receiver("k", lambda: 1000)
+_b = '{"id": "e1", "amount": 500}'
+check(_r.handle(_b, _sig(990, _b)) == 200 and _r.queue == [{"id": "e1", "amount": 500}], "a genuine event is queued")
+check(_r.handle(_b, _sig(995, _b)) == 200 and len(_r.queue) == 1, "the same event again is accepted but not queued twice")
+_x = '{"id": "e2", "amount": 9}'
+check(_r.handle(_x, _sig(990, _b)) == 401 and _r.handle(_x, _sig(990, _x, "wrong")) == 401 and _r.handle(_x, {}) == 401, "a changed body, a wrong secret and no signature are refused")
+check(_r.handle(_x, _sig(600, _x)) == 401 and _r.handle(_x, _sig(1400, _x)) == 401 and _r.handle(_x, _sig("abc", _x)) == 401, "old, future and unreadable times are refused")
+_h = {**_sig(700, _x)}; _h["x-time"] = "999"
+check(_r.handle(_x, _h) == 401, "nobody can change the time without the secret")
+check(_r.handle("oops", _sig(1000, "oops")) == 400 and _r.handle("{}", _sig(1000, "{}")) == 400 and _r.handle("[]", _sig(1000, "[]")) == 400, "a signed but broken body is 400")
+check(len(_r.queue) == 1, "only the genuine event is waiting for work")
+%%solution
+import hashlib, hmac, json
+
+class Receiver:
+    def __init__(self, secret, clock, max_age=300):
+        self.secret, self.clock, self.max_age = secret, clock, max_age
+        self.queue = []
+        self.seen = set()
+
+    def _genuine(self, body, headers):
+        time, given = headers.get("x-time", ""), headers.get("x-signature", "")
+        right = hmac.new(self.secret.encode(), f"{time}.{body}".encode(), hashlib.sha256).hexdigest()
+        if not hmac.compare_digest(right, given):
+            return False
+        try:
+            return abs(self.clock() - float(time)) <= self.max_age
+        except ValueError:
+            return False
+
+    def handle(self, body, headers):
+        if not self._genuine(body, headers):
+            return 401
+        try:
+            data = json.loads(body)
+        except json.JSONDecodeError:
+            return 400
+        if not isinstance(data, dict) or not data.get("id"):
+            return 400
+        if data["id"] not in self.seen:
+            self.seen.add(data["id"])
+            self.queue.append(data)
+        return 200
+
+r = Receiver("s3cret", lambda: 1000)
+print(r.handle('{"id": "e1"}', {}))
+%%hints
+Compute the right signature yourself and compare it with hmac.compare_digest.
+Put the checks for signature and time in one small method that returns True or False.
+Keep a set of ids that you have already accepted.
+%%real
+In n8n, a public webhook without a check lets anyone who learns the address start your workflow. Turn on authentication, or verify the signature in the first step.
+%%mistakes
+Doing slow work before answering, which causes repeats.
+Comparing signatures with `==`. The time it takes can give away hints.
+Trusting the amount in the message without asking the payment provider's own API for important cases.
+%%bugtext
+The signature check fails for honest messages, because the body is rebuilt before checking. Fix `check_signature`. The raw text must be used.
+%%bug
+import hashlib, hmac, json
+
+def sign(secret, text):
+    return hmac.new(secret.encode(), text.encode(), hashlib.sha256).hexdigest()
+
+def check_signature(secret, raw, given):
+    body = json.dumps(json.loads(raw))
+    return hmac.compare_digest(sign(secret, body), given)
+
+raw = '{"id":"e1",  "amount":500}'
+print(check_signature("k", raw, sign("k", raw)))
+%%bugcheck
+_raw = '{"id":"e1",  "amount":500}'
+check(check_signature("k", _raw, sign("k", _raw)) is True, "an honest message passes, whatever its spacing")
+check(check_signature("k", _raw + " ", sign("k", _raw)) is False, "even one extra space is noticed")
+%%bugfix
+import hashlib, hmac, json
+
+def sign(secret, text):
+    return hmac.new(secret.encode(), text.encode(), hashlib.sha256).hexdigest()
+
+def check_signature(secret, raw, given):
+    return hmac.compare_digest(sign(secret, raw), given)
+
+raw = '{"id":"e1",  "amount":500}'
+print(check_signature("k", raw, sign("k", raw)))
+%%quiz
+? Why remember event ids?
+- For the yearly report
++ Because the same event may be delivered more than once
+- To compute signatures
+! "At least once" delivery means repeats are normal.
+? A webhook handler takes 40 seconds. Likely result?
++ The sender times out and sends it again
+- Better security
+- Nothing
+! Reply first, work afterwards.
+? What does a valid signature prove?
+- The amount is right
+- The sender is a good person
++ The message came from someone with the secret and was not changed
+! It proves origin and integrity, not wisdom.
+%%explain
+Explain to a small shop how it could be cheated by a fake "payment received" message, and how a signature stops it.
+%%rubric
+Anyone can post to a public address; secret known to both; changed message fails; check with the provider for large amounts.
+%%challenge
+Your secret leaked. Design a way to change it without losing a single event. (Hint: accept two for a while.)
+%%research
+Signing with a shared secret needs a secret for each pair. Public-key signatures let anyone verify and only one sign. As agents start to act for people online, how an agent proves whom it acts for is an open design question.
+%%notes
+Verify, remember, reply, then work.
+Sign the raw bytes and the time.
+Repeats are normal.
+%%read
+hmac in Python | https://docs.python.org/3/library/hmac.html
+
+@@ k6 | lesson | JSON-RPC | 50
+%%why
+MCP, the protocol that connects AI apps to tools, is built from JSON-RPC messages. Write a tiny server by hand and MCP stops being magic.
+%%simple
+**RPC** means "run a function on another machine". JSON-RPC fixes the form: say which **method**, with which **params**, and add an **id** so that you can match the answer to the question.
+%%analogy
+Token numbers at a canteen. You order with token 14, and someone else with 15. Food may come in any order. The number tells whose it is.
+%%tech
+Request: `{"jsonrpc": "2.0", "id": 1, "method": "tools/list"}`. Reply: the same id with either `result` or `error`, never both. An error has a `code` and a `message`.
+
+A message **without an id** is a **notification**. It must not be answered. Standard codes: −32700 cannot parse, −32600 invalid request, −32601 method not found, −32602 invalid params, −32603 internal error.
+%%flow
+Client | {"id": 1, "method": "tools/list"}
+Transport | Pipe or HTTP
+Server | Finds the method
+Reply | {"id": 1, "result": ...}
+Client | Matches the id
+%%inside
+MCP adds agreed method names on top. `initialize` lets both sides say which version and features they support. `tools/list` returns each tool's name, description and input schema. `tools/call` runs one.
+
+MCP also separates two kinds of failure. A wrong method is a **protocol** error. A tool that ran and failed returns a normal result marked as an error, so that the model can read it and try something else.
+%%predict
+import json
+line = '{"jsonrpc": "2.0", "id": 7, "method": "add", "params": {"a": 2, "b": 3}}'
+m = json.loads(line)
+tools = {"add": lambda a, b: a + b}
+print(json.dumps({"jsonrpc": "2.0", "id": m["id"], "result": tools[m["method"]](**m["params"])}))
+print("id" in json.loads('{"jsonrpc": "2.0", "method": "note"}'))
+%%task
+Write `serve(line, tools)`. It takes one line of text and returns a reply **dictionary**, or `None` for notifications. `tools` is a dictionary of name to `{"about": text, "run": function}`.
+
+- Cannot parse: code −32700, id `None`. Not a dictionary, `jsonrpc` is not `"2.0"`, or `method` is not text: −32600 (use its id if it has one, or else `None`).
+- `"tools/list"`: result `{"tools": [{"name": …, "description": …}, …]}`, sorted by name.
+- `"tools/call"` with params `{"name": …, "arguments": {…}}`: result `{"text": str(value), "isError": False}`. Unknown tool or missing name: −32602. If the tool raises: result `{"text": the error message, "isError": True}`.
+- Any other method: −32601. A notification never gets a reply, even when it is wrong.
+
+Errors look like `{"jsonrpc": "2.0", "id": …, "error": {"code": …, "message": …}}`. You choose the message.
+%%starter
+import json
+
+def serve(line, tools):
+    message = json.loads(line)
+    return {"jsonrpc": "2.0", "id": message["id"], "result": {}}
+
+tools = {"add": {"about": "Adds two numbers", "run": lambda a, b: a + b}}
+print(serve('{"jsonrpc": "2.0", "id": 1, "method": "tools/list"}', tools))
+%%check
+_t = {"div": {"about": "Divides", "run": lambda a, b: a / b}, "add": {"about": "Adds", "run": lambda a, b: a + b}}
+def _q(method, params=None, id=1):
+    m = {"jsonrpc": "2.0", "id": id, "method": method}
+    if params is not None:
+        m["params"] = params
+    return serve(json.dumps(m), _t)
+def _code(r):
+    return r["error"]["code"] if "error" in r and "result" not in r else None
+check(_q("tools/list") == {"jsonrpc": "2.0", "id": 1, "result": {"tools": [{"name": "add", "description": "Adds"}, {"name": "div", "description": "Divides"}]}}, "lists the tools by name")
+check(_q("tools/call", {"name": "add", "arguments": {"a": 2, "b": 3}}, "x9") == {"jsonrpc": "2.0", "id": "x9", "result": {"text": "5", "isError": False}}, "calls a tool and returns the same id")
+_r = _q("tools/call", {"name": "div", "arguments": {"a": 1, "b": 0}})
+check(_r["result"]["isError"] is True and "zero" in _r["result"]["text"], "a failing tool is a readable result, not a crash")
+check(_code(_q("tools/call", {"name": "fly"})) == -32602 and _code(_q("tools/call")) == -32602, "an unknown or missing tool name is -32602")
+check(_code(_q("nope")) == -32601, "an unknown method is -32601")
+_p = serve("{oops", _t)
+check(_code(_p) == -32700 and _p["id"] is None, "unreadable text is -32700")
+check(_code(serve("[1]", _t)) == -32600 and _code(serve('{"id": 4, "method": "tools/list"}', _t)) == -32600 and serve('{"id": 4, "method": "tools/list"}', _t)["id"] == 4, "a wrong shape is -32600 and keeps its id")
+check(serve('{"jsonrpc": "2.0", "method": "notifications/ready"}', _t) is None, "a notification gets no reply")
+%%solution
+import json
+
+def serve(line, tools):
+    def error(code, text, id=None):
+        return {"jsonrpc": "2.0", "id": id, "error": {"code": code, "message": text}}
+
+    try:
+        m = json.loads(line)
+    except json.JSONDecodeError:
+        return error(-32700, "cannot parse")
+    if not isinstance(m, dict) or m.get("jsonrpc") != "2.0" or not isinstance(m.get("method"), str):
+        return error(-32600, "invalid request", m.get("id") if isinstance(m, dict) else None)
+    if "id" not in m:
+        return None
+
+    def result(value):
+        return {"jsonrpc": "2.0", "id": m["id"], "result": value}
+
+    if m["method"] == "tools/list":
+        return result({"tools": [{"name": n, "description": tools[n]["about"]} for n in sorted(tools)]})
+    if m["method"] == "tools/call":
+        params = m.get("params") or {}
+        name = params.get("name")
+        if name not in tools:
+            return error(-32602, f"unknown tool: {name}", m["id"])
+        try:
+            value = tools[name]["run"](**params.get("arguments", {}))
+            return result({"text": str(value), "isError": False})
+        except Exception as e:
+            return result({"text": str(e), "isError": True})
+    return error(-32601, "method not found", m["id"])
+
+tools = {"add": {"about": "Adds two numbers", "run": lambda a, b: a + b}}
+print(serve('{"jsonrpc": "2.0", "id": 1, "method": "tools/list"}', tools))
+%%hints
+Write a small helper error(code, text, id) first. You will use it four times.
+Order: parse, check the shape, return None for notifications, then look at the method.
+Use try around the tool only, so that its failure becomes a normal result.
+%%real
+Lab 3 in the lab pack does this with the official MCP library. Read one of its messages and you will recognise every field you just wrote.
+%%mistakes
+Printing debug text to standard output in a server that talks through it. It breaks the message stream. Use standard error.
+Answering a notification.
+Trusting a tool's description from a server that you do not know. It is read by the model and can carry hidden instructions.
+%%bugtext
+Replies can arrive in any order. This client gives each question the next reply in line, and mixes them up. Match them by id.
+%%bug
+def match(requests, replies):
+    return {q["method"]: r["result"] for q, r in zip(requests, replies)}
+
+requests = [{"id": 1, "method": "name"}, {"id": 2, "method": "age"}]
+replies = [{"id": 2, "result": 29}, {"id": 1, "result": "Asha"}]
+print(match(requests, replies))
+%%bugcheck
+_q = [{"id": 1, "method": "name"}, {"id": 2, "method": "age"}]
+check(match(_q, [{"id": 2, "result": 29}, {"id": 1, "result": "Asha"}]) == {"name": "Asha", "age": 29}, "answers go to the right questions")
+check(match(_q, [{"id": 2, "result": 29}]) == {"age": 29}, "a reply that has not come yet is left out")
+%%bugfix
+def match(requests, replies):
+    by_id = {r["id"]: r["result"] for r in replies}
+    return {q["method"]: by_id[q["id"]] for q in requests if q["id"] in by_id}
+
+requests = [{"id": 1, "method": "name"}, {"id": 2, "method": "age"}]
+replies = [{"id": 2, "result": 29}, {"id": 1, "result": "Asha"}]
+print(match(requests, replies))
+%%quiz
+? What is the id for?
+- Security
++ Matching a reply to its request
+- Counting users
+! Many requests can be on their way at the same time.
+? A message without an id is
+- an error
+- a reply
++ a notification, which is not answered
+! The sender does not wait for anything.
+? A tool ran but the city was not found. In MCP this is best returned as
++ a result marked as an error, with a readable text
+- a parse error
+- silence
+! The model can read it and try another spelling.
+%%explain
+Explain what MCP adds on top of JSON-RPC to someone who knows only web APIs.
+%%rubric
+JSON-RPC is the message form; MCP fixes method names, handshake, tool descriptions and schemas; any client can use any server.
+%%challenge
+Add an `initialize` method that refuses a client with an unsupported version.
+%%research
+A common protocol makes tools easy to connect, and also makes harmful tools easy to connect. Signed servers, permission models and scanners for tool descriptions are being explored. No complete answer exists yet.
+%%notes
+id, method, params. Then result or error.
+No id, no reply.
+Tool failure is a result. Protocol failure is an error.
+%%read
+Model Context Protocol | https://modelcontextprotocol.io/
+
+@@ k7 | lesson | LangGraph: state, nodes and edges | 55
+%%why
+Real agents loop, branch, pause for a person and continue tomorrow. A chain cannot do that. A graph can, and you will build the engine yourself.
+%%simple
+Draw boxes and arrows. Each box (**node**) does one job and updates a shared notebook (**state**). The arrows (**edges**) say what comes next. Some arrows depend on what is written in the notebook.
+%%analogy
+A hospital file. The file travels from desk to desk. Each desk reads it, adds a note and sends it on. "If the test is positive, go to desk 5." If the file is saved at each desk, nobody starts again after a power cut.
+%%tech
+A node takes the state and returns only what it changed. The graph merges that into the state. Some fields are replaced and others are **appended**, such as a list of messages. That rule is called a **reducer**.
+
+A **checkpoint** saves the state after each node. With it you can pause for approval, continue after a crash and look at any earlier step. A step limit stops endless loops.
+%%flow
+START | State: {"topic": "leave"}
+write | Adds a draft
+check | Adds a score
+Good? | No: back to write
+END | Yes: finished
+%%inside
+The engine is a short loop: run the current node, merge its update, save, ask the edge for the next node. Everything else is comfort built around this.
+
+Because nodes return updates and do not change the state directly, several can run side by side, and their updates are merged afterwards by the reducers.
+%%predict
+state = {"n": 1, "log": []}
+def double(s):
+    return {"n": s["n"] * 2, "log": ["doubled"]}
+for _ in range(3):
+    update = double(state)
+    state = {"n": update["n"], "log": state["log"] + update["log"]}
+print(state)
+%%task
+Write class `Graph(append=())`. `append` names the fields whose lists are joined and not replaced.
+
+- `.node(name, func)` and `.edge(name, to)`, where `to` is a node name, `"END"`, or a function of the state that returns one of these.
+- `.run(state, start, limit=20)`: runs from `start` until `"END"` and returns the final state. More than `limit` nodes: `RuntimeError("too many steps")`.
+- After each node, save `(name of the next node, copy of the state)` in `self.saves`.
+- `.resume()`: continue from the last save and return the final state.
+- Do not change the dictionary that the caller passed in.
+%%starter
+class Graph:
+    def __init__(self, append=()):
+        self.append = append
+        self.nodes, self.edges, self.saves = {}, {}, []
+
+    def node(self, name, func):
+        self.nodes[name] = func
+
+    def edge(self, name, to):
+        self.edges[name] = to
+
+    def run(self, state, start, limit=20):
+        return state
+
+    def resume(self):
+        pass
+
+g = Graph(append=("log",))
+g.node("add", lambda s: {"n": s["n"] + 1, "log": ["add"]})
+g.edge("add", lambda s: "END" if s["n"] >= 3 else "add")
+print(g.run({"n": 0, "log": []}, "add"))
+%%check
+def _g():
+    g = Graph(append=("log",))
+    g.node("add", lambda s: {"n": s["n"] + 1, "log": ["add"]})
+    g.node("end", lambda s: {"done": True})
+    g.edge("add", lambda s: "end" if s["n"] >= 3 else "add")
+    g.edge("end", "END")
+    return g
+_x = _g(); _in = {"n": 0, "log": []}
+check(_x.run(_in, "add") == {"n": 3, "log": ["add"] * 3, "done": True}, "loops, branches, appends and replaces")
+check(_in == {"n": 0, "log": []}, "the caller's state is unchanged")
+check([s[0] for s in _x.saves] == ["add", "add", "end", "END"] and _x.saves[0][1]["n"] == 1, "a save after each node, each with its own copy")
+_l = Graph(); _l.node("a", lambda s: {}); _l.edge("a", "a")
+try:
+    _l.run({}, "a", limit=5); _ok = False
+except RuntimeError:
+    _ok = len(_l.saves) <= 5
+check(_ok, "an endless loop is stopped at the limit")
+_c = Graph(); _hits = []; _fail = [True]
+def _one(s):
+    _hits.append("one"); return {"a": 1}
+def _two(s):
+    if _fail[0]:
+        raise ConnectionError("down")
+    return {"b": s["a"] + 1}
+_c.node("one", _one); _c.node("two", _two); _c.edge("one", "two"); _c.edge("two", "END")
+try:
+    _c.run({}, "one")
+except ConnectionError:
+    pass
+_fail[0] = False
+check(_c.resume() == {"a": 1, "b": 2} and _hits == ["one"], "after a crash it continues without repeating finished work")
+%%solution
+import copy
+
+class Graph:
+    def __init__(self, append=()):
+        self.append = append
+        self.nodes, self.edges, self.saves = {}, {}, []
+
+    def node(self, name, func):
+        self.nodes[name] = func
+
+    def edge(self, name, to):
+        self.edges[name] = to
+
+    def run(self, state, start, limit=20):
+        state = copy.deepcopy(state)
+        name = start
+        steps = 0
+        while name != "END":
+            if steps == limit:
+                raise RuntimeError("too many steps")
+            steps += 1
+            for key, value in self.nodes[name](state).items():
+                state[key] = state.get(key, []) + value if key in self.append else value
+            to = self.edges[name]
+            name = to(state) if callable(to) else to
+            self.saves.append((name, copy.deepcopy(state)))
+        return state
+
+    def resume(self):
+        name, state = self.saves[-1]
+        return self.run(state, name)
+
+g = Graph(append=("log",))
+g.node("add", lambda s: {"n": s["n"] + 1, "log": ["add"]})
+g.edge("add", lambda s: "END" if s["n"] >= 3 else "add")
+print(g.run({"n": 0, "log": []}, "add"))
+%%hints
+Start with a deep copy of the state. Then: while name is not "END", run, merge, find the next name, save.
+callable(to) tells you whether the edge is a function.
+resume is two lines: take the last save and run from there.
+%%real
+Lab 2 does the same with the real LangGraph, with a pause for a person's approval. Compare its checkpointer with your `saves`.
+%%mistakes
+Putting everything in the state until nobody knows who changes what.
+A graph for a straight line of steps. Use functions.
+Actions such as "send" in a node that may run again after a crash. Make them idempotent.
+%%bugtext
+Two nodes each return a new message, but only the last one survives. Fix `merge` so that the lists named in `append` are joined.
+%%bug
+def merge(state, update, append=("messages",)):
+    return {**state, **update}
+
+s = {"messages": ["hi"], "step": 1}
+s = merge(s, {"messages": ["hello"], "step": 2})
+print(s)
+%%bugcheck
+_s = {"messages": ["hi"], "step": 1}
+check(merge(_s, {"messages": ["hello"], "step": 2}) == {"messages": ["hi", "hello"], "step": 2}, "messages are joined and step is replaced")
+check(merge({}, {"messages": ["x"]}) == {"messages": ["x"]}, "a first message works")
+check(_s == {"messages": ["hi"], "step": 1}, "the old state is unchanged")
+%%bugfix
+def merge(state, update, append=("messages",)):
+    out = {**state, **update}
+    for key in append:
+        if key in update:
+            out[key] = state.get(key, []) + update[key]
+    return out
+
+s = {"messages": ["hi"], "step": 1}
+s = merge(s, {"messages": ["hello"], "step": 2})
+print(s)
+%%quiz
+? A node should return
+- the whole state
++ only what it changed
+- the next node's name
+! The engine merges the update.
+? What makes "pause and continue tomorrow" possible?
++ Saved checkpoints
+- A faster model
+- A longer prompt
+! The state and the position are stored outside the program.
+? When is a graph unnecessary?
+- When there are loops
+- When a person must approve
++ When the steps are a fixed straight line
+! Plain functions are easier to read and test.
+%%explain
+Explain state, node and edge using the path of a leave request in a company.
+%%rubric
+State is the form with its notes; nodes are the people or desks that act; edges are rules for who is next; may mention resume.
+%%challenge
+Add a node type that pauses: `run` stops and returns, and `resume(reply)` continues with the reply in the state.
+%%research
+Graphs written by people are predictable but rigid. Agents that plan freely are flexible but hard to test. Mixed designs, with fixed graphs that have free steps inside, are common now. How to prove anything about such systems is open.
+%%notes
+Node returns an update, edge chooses the next.
+Save after every step.
+Always set a step limit.
+%%read
+LangChain and LangGraph documentation | https://docs.langchain.com/
+
+@@ k8 | lesson | Is the difference real? | 50
+%%why
+"Version B scored 84, version A scored 81. Ship it!" Perhaps. If the test had different questions, A might have won. You need to know before you replace something that works.
+%%simple
+Both versions answered the **same** questions. Look only at the questions where they differ. If B won 12 and lost 2, that is convincing. If B won 23 and lost 20, it is a coin toss.
+%%analogy
+Two batsmen face the same bowlers on the same pitch. Compare them ball by ball, and do not compare one's score in Vizag with the other's in Leeds.
+%%tech
+For right/wrong scores, use the **sign test**. Ignore ties. If the versions were equal, each win would be a fair coin toss. The p-value is the chance of a split at least this uneven.
+
+For number scores, use a **paired bootstrap** on the differences. Also run the same version **twice**: the gap between two equal runs shows how much noise the system has.
+%%flow
+Same cases | A and B on each
+Difference | Won, lost, tied
+Ignore ties | They carry no evidence
+Test | Coin toss or real?
+Decide | Ship, or collect more cases
+%%inside
+Pairing is powerful because it removes the difficulty of the question. An easy question is easy for both, and only the difference counts.
+
+If you try 20 prompts, one will look "significant" by luck. Divide your limit by the number of tries (the **Bonferroni** correction), or confirm the winner on new cases.
+%%predict
+import math
+def coin(n, k):
+    return math.comb(n, k) / 2 ** n
+print(round(sum(coin(14, k) for k in range(12, 15)) * 2, 4))
+print(round(sum(coin(43, k) for k in range(23, 44)) * 2, 2))
+%%task
+- `sign_test(a, b)`: a and b are lists of scores for the same cases. Return the two-sided p-value: 2 × the chance of at least max(wins, losses) heads in wins + losses tosses, but never above 1. No differences: 1.0.
+- `noise(runs)`: runs are several lists of right/wrong results from the **same** version. The share of cases where the runs do not all agree.
+- `verdict(a, b, tries=1)`: `"B better"`, `"A better"` or `"no clear difference"`, using the limit 0.05 ÷ tries.
+%%starter
+import math
+
+def sign_test(a, b):
+    return 1.0
+
+def noise(runs):
+    return 0.0
+
+def verdict(a, b, tries=1):
+    return "B better"
+
+print(sign_test([0] * 12 + [1] * 2, [1] * 12 + [0] * 2))
+%%check
+def _mk(w, l, t):
+    return [0] * w + [1] * l + [1] * t, [1] * w + [0] * l + [1] * t
+check(abs(sign_test(*_mk(12, 2, 50)) - 0.012939) < 1e-5, "12 wins and 2 losses: p is about 0.013")
+check(sign_test(*_mk(23, 20, 0)) > 0.7 and sign_test(*_mk(0, 0, 9)) == 1.0 and sign_test(*_mk(3, 3, 0)) == 1.0, "a near tie proves nothing, and p never exceeds 1")
+check(noise([[1, 0, 1, 1], [1, 1, 1, 1], [1, 0, 1, 1]]) == 0.25, "one of four cases changes between runs")
+check(verdict(*_mk(12, 2, 0)) == "B better" and verdict(*_mk(2, 12, 0)) == "A better", "clear wins in both directions")
+check(verdict(*_mk(12, 2, 0), tries=20) == "no clear difference", "after 20 attempts, the same result is not enough")
+check(verdict([0.2, 0.5, 0.1], [0.9, 0.6, 0.8]) == "no clear difference", "three cases are never enough")
+%%solution
+import math
+
+def sign_test(a, b):
+    wins = sum(y > x for x, y in zip(a, b))
+    losses = sum(y < x for x, y in zip(a, b))
+    n = wins + losses
+    if n == 0:
+        return 1.0
+    tail = sum(math.comb(n, k) for k in range(max(wins, losses), n + 1)) / 2 ** n
+    return min(1.0, 2 * tail)
+
+def noise(runs):
+    cases = list(zip(*runs))
+    return sum(len(set(c)) > 1 for c in cases) / len(cases)
+
+def verdict(a, b, tries=1):
+    if sign_test(a, b) >= 0.05 / tries:
+        return "no clear difference"
+    wins = sum(y > x for x, y in zip(a, b))
+    losses = sum(y < x for x, y in zip(a, b))
+    return "B better" if wins > losses else "A better"
+
+print(sign_test([0] * 12 + [1] * 2, [1] * 12 + [0] * 2))
+%%hints
+math.comb(n, k) / 2**n is the chance of exactly k heads in n tosses.
+zip(*runs) groups the results of all runs for each case.
+In verdict, compare the p-value with 0.05 / tries first.
+%%real
+A team changed models because of a two-point gain, and complaints rose. The gain was noise, and the lost cases were all refund questions. Reading the lost cases would have shown it.
+%%mistakes
+Comparing two averages from different test sets.
+Reporting the best of many attempts as if it were the only one.
+Treating "no clear difference" as "they are equal".
+%%bugtext
+This counts ties as wins for B, which makes every new version look good. Fix it.
+%%bug
+def wins_and_losses(a, b):
+    wins = sum(y >= x for x, y in zip(a, b))
+    losses = len(a) - wins
+    return wins, losses
+
+print(wins_and_losses([1, 1, 0, 1], [1, 1, 1, 0]))
+%%bugcheck
+check(wins_and_losses([1, 1, 0, 1], [1, 1, 1, 0]) == (1, 1), "one win, one loss, two ties")
+check(wins_and_losses([1, 1], [1, 1]) == (0, 0), "only ties: nothing won, nothing lost")
+%%bugfix
+def wins_and_losses(a, b):
+    wins = sum(y > x for x, y in zip(a, b))
+    losses = sum(y < x for x, y in zip(a, b))
+    return wins, losses
+
+print(wins_and_losses([1, 1, 0, 1], [1, 1, 1, 0]))
+%%quiz
+? Why use the same cases for both versions?
++ It removes the difficulty of the question from the comparison
+- It is cheaper
+- Models remember them
+! Only the difference between the versions is left.
+? You tried 30 prompts and one has p = 0.04. This is
+- proof
++ probably luck, so test it on new cases
+- a reason to stop testing
+! With 30 tries, one or two such results are expected by chance.
+? Running the same version twice tells you
+- which version is better
+- the cost
++ how large a difference noise alone can make
+! Any gain smaller than that is not a gain.
+%%explain
+Your manager wants to launch because the score rose from 81 to 84. Reply in four sentences.
+%%rubric
+Asks for wins and losses on the same cases; mentions chance; proposes reading the lost cases or adding cases; respectful and clear.
+%%challenge
+How many wins out of 10 differing cases are needed for p below 0.05? Work it out with your function.
+%%research
+Benchmarks of large models often report no uncertainty at all, and small gaps make headlines. Proposals exist for better reporting, such as intervals, clustered errors and adaptive tests. The field has not agreed on one.
+%%notes
+Same cases, count wins and losses, ignore ties.
+Many tries need a stricter limit.
+Know your noise.
+%%read
+math.comb in Python | https://docs.python.org/3/library/math.html
+
+@@ b6 | boss | Boss battle: the automation that must not fail | 130
+%%simple
+A community gets 1,000 messages a week. An AI step reads each one and says what it is: a refund, an address change or a question. Last month it paid one refund three times and lost forty messages without a trace. Build the pipeline that should have been there.
+%%rules
+- Nothing is ever lost: every message ends in exactly one of `done`, `review` or `failed`.
+- The model is not to be trusted. Its reply must be valid JSON with `kind` (`refund`, `address` or `question`) and `amount` (a whole number for refunds, or else `None`).
+- A refund above 1,000 always goes to a person.
+- The same message id must never cause two actions, even if it arrives again.
+- The budget is real: stop calling the model before the limit is passed.
+%%task
+Write class `Pipeline(model, act, budget, cost=1, tries=3)` with `run(messages)`. A message is `{"id": …, "text": …}`.
+
+- A message whose id was already handled (in this run or an earlier one) is skipped and added to `self.skipped`.
+- Call `model(text)`, at most `tries` times for a message. A `TimeoutError` or an invalid reply uses one try. Each call adds `cost` to `self.spent`. If the next call would go over `budget`, do not make it: put the message in `review` with the reason `"budget"`.
+- All tries used: `review` with `"unreadable"`. A refund above 1,000: `review` with `"large refund"`.
+- Otherwise call `act(id, kind, amount)` **once**. If it raises, put the message in `failed` with the text of the error, and do not try again. If not, add the id to `done`.
+- `done` is a list of ids. `review` and `failed` are lists of `(id, reason)`.
+%%starter
+import json
+
+class Pipeline:
+    def __init__(self, model, act, budget, cost=1, tries=3):
+        self.model, self.act = model, act
+        self.budget, self.cost, self.tries = budget, cost, tries
+        self.spent = 0
+        self.done, self.review, self.failed, self.skipped = [], [], [], []
+
+    def run(self, messages):
+        for m in messages:
+            reply = json.loads(self.model(m["text"]))
+            self.act(m["id"], reply["kind"], reply["amount"])
+            self.done.append(m["id"])
+
+p = Pipeline(lambda text: '{"kind": "question", "amount": null}', print, budget=10)
+p.run([{"id": 1, "text": "hello"}])
+print(p.done, p.review, p.failed)
+%%check
+def _model(script):
+    calls = []
+    def f(text):
+        n = sum(c == text for c in calls)
+        calls.append(text)
+        v = script[text][min(n, len(script[text]) - 1)]
+        if isinstance(v, Exception):
+            raise v
+        return v
+    f.calls = calls
+    return f
+_R = lambda n: json.dumps({"kind": "refund", "amount": n})
+_Q = '{"kind": "question", "amount": null}'
+_acts = []
+def _act(i, k, a):
+    _acts.append((i, k, a))
+    if i == "bad":
+        raise OSError("bank down")
+_m = _model({"r": [_R(500)], "big": [_R(5000)], "flaky": [TimeoutError(), "Sure! {", _Q], "junk": ["no"], "bad": [_R(10)], "sly": ['{"kind": "refund", "amount": "9"}', '{"kind": "refund", "amount": null}', '{"kind": "pay", "amount": 5}'], "odd": ['{"kind": "question", "amount": 7}', '[]', _Q]})
+_p = Pipeline(_m, _act, budget=100)
+_p.run([{"id": "1", "text": "r"}, {"id": "1", "text": "r"}, {"id": "2", "text": "big"}, {"id": "3", "text": "flaky"}, {"id": "4", "text": "junk"}, {"id": "bad", "text": "bad"}, {"id": "5", "text": "sly"}, {"id": "6", "text": "odd"}])
+check(_p.done == ["1", "3", "6"], "good messages are finished, also after a timeout and a bad reply")
+check(_acts.count(("1", "refund", 500)) == 1 and _p.skipped == ["1"], "a repeated message pays once")
+check(_p.review == [("2", "large refund"), ("4", "unreadable"), ("5", "unreadable")], "large refunds and unreadable or sly replies go to a person")
+check(_p.failed == [("bad", "bank down")] and sum(a[0] == "bad" for a in _acts) == 1, "a failed action is recorded and not repeated")
+check(_p.spent == 1 + 1 + 3 + 3 + 1 + 3 + 3 == len(_m.calls), "every call is counted")
+_p.run([{"id": "2", "text": "big"}, {"id": "bad", "text": "bad"}])
+check(_p.skipped == ["1", "2", "bad"] and sum(a[0] == "bad" for a in _acts) == 1, "a second run repeats nothing")
+_m2 = _model({"r": [_R(5)], "junk": ["no"]})
+_b = Pipeline(_m2, lambda *a: None, budget=5, cost=2)
+_b.run([{"id": 1, "text": "r"}, {"id": 2, "text": "junk"}, {"id": 3, "text": "r"}])
+check(_b.done == [1] and _b.review == [(2, "budget"), (3, "budget")] and _b.spent == 4, "it stops before the budget is passed, and nothing is lost")
+%%solution
+import json
+
+class Pipeline:
+    def __init__(self, model, act, budget, cost=1, tries=3):
+        self.model, self.act = model, act
+        self.budget, self.cost, self.tries = budget, cost, tries
+        self.spent = 0
+        self.done, self.review, self.failed, self.skipped = [], [], [], []
+        self.seen = set()
+
+    @staticmethod
+    def _valid(reply):
+        try:
+            data = json.loads(reply)
+        except (json.JSONDecodeError, TypeError):
+            return None
+        if not isinstance(data, dict) or data.get("kind") not in ("refund", "address", "question"):
+            return None
+        amount = data.get("amount")
+        if data["kind"] == "refund":
+            if isinstance(amount, bool) or not isinstance(amount, int) or amount <= 0:
+                return None
+        elif amount is not None:
+            return None
+        return data["kind"], amount
+
+    def _read(self, text):
+        for _ in range(self.tries):
+            if self.spent + self.cost > self.budget:
+                return None, "budget"
+            self.spent += self.cost
+            try:
+                answer = self._valid(self.model(text))
+            except TimeoutError:
+                continue
+            if answer:
+                return answer, None
+        return None, "unreadable"
+
+    def run(self, messages):
+        for m in messages:
+            if m["id"] in self.seen:
+                self.skipped.append(m["id"])
+                continue
+            self.seen.add(m["id"])
+            answer, problem = self._read(m["text"])
+            if answer and answer[0] == "refund" and answer[1] > 1000:
+                problem = "large refund"
+            if problem:
+                self.review.append((m["id"], problem))
+                continue
+            try:
+                self.act(m["id"], *answer)
+                self.done.append(m["id"])
+            except Exception as e:
+                self.failed.append((m["id"], str(e)))
+
+p = Pipeline(lambda text: '{"kind": "question", "amount": null}', print, budget=10)
+p.run([{"id": 1, "text": "hello"}])
+print(p.done, p.review, p.failed)
+%%hints
+Split it into three parts: a check for one reply, a reader that handles tries and budget, and run, which decides.
+Mark an id as seen before you act on it, not after.
+Let the reader return two things: the answer, and the reason if there is none.
+%%explain
+Viva: the program is killed in the middle of `act`, after the bank paid but before the id was saved as done. What happens on restart, and what would you change?
+%%rubric
+In-memory record is lost, so the refund may repeat; store ids in a database; pass an idempotency key to the bank; mark as in progress and check before retrying.

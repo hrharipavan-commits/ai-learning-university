@@ -18,9 +18,9 @@ const plus = (s, n) => { const [y, m, d] = s.split("-").map(Number); return day(
 const toast = t => { $("#toast").textContent = t; clearTimeout(toast.t); toast.t = setTimeout(() => $("#toast").textContent = "", 3500); };
 
 const LINES = { F: ["Foundations", "--blue"], D: ["Data", "--amber"], C: ["Core AI", "--red"], E: ["LLM engineering", "--green"], A: ["Automation, product and career", "--violet"], R: ["Research and frontier", "--slate"] };
-const TERM = { 1: ["Foundations and Python", "--blue", "#fff"], 2: ["Data analyst, data science, ETL", "--amber", "#111"], 3: ["AI, RAG, LangChain, agents", "--red", "#fff"], 4: ["Engineer's toolkit", "--green", "#fff"] };
-const NEED = { g1: "b1" }; // a term that opens after another station than the one before it
-const SHORT = { f1: "Computers", f2: "Files and terminal", f3: "The web", f4: "Percent and averages", f5: "Python values", f6: "Decisions", f7: "Lists and loops", f8: "Functions and tests", f9: "Dictionaries, JSON", f10: "Debugging", b1: "Boss: broken payroll", d1: "Metrics", d2: "SQL basics", d3: "SQL joins", d4: "Data cleaning", d5: "Uncertainty", d6: "ETL pipeline", b2: "Boss: doubled dashboard", a1: "How machines learn", a2: "One neuron", a3: "Language model", a6: "Prompt evaluation", a4: "Vectors", a5: "RAG", a8: "LangChain chains", a7: "Agent loop", b3: "Boss: hostile agent", g1: "Git", g2: "Databases", g3: "Objects", g4: "Speed and Big-O", g5: "Building APIs", g6: "Probability", g7: "Matrices", g8: "SQL windows", b4: "Boss: oversold event" };
+const TERM = { 1: ["Foundations and Python", "--blue", "#fff"], 2: ["Data analyst, data science, ETL", "--amber", "#111"], 3: ["AI, RAG, LangChain, agents", "--red", "#fff"], 4: ["Engineer's toolkit", "--green", "#fff"], 5: ["Machine learning in practice", "--violet", "#fff"], 6: ["Reliable AI and automation", "--slate", "#fff"] };
+const NEED = { g1: "b1", h1: "a3", k1: "a7" }; // a term that opens after another station than the one before it
+const SHORT = { f1: "Computers", f2: "Files and terminal", f3: "The web", f4: "Percent and averages", f5: "Python values", f6: "Decisions", f7: "Lists and loops", f8: "Functions and tests", f9: "Dictionaries, JSON", f10: "Debugging", b1: "Boss: broken payroll", d1: "Metrics", d2: "SQL basics", d3: "SQL joins", d4: "Data cleaning", d5: "Uncertainty", d6: "ETL pipeline", b2: "Boss: doubled dashboard", a1: "How machines learn", a2: "One neuron", a3: "Language model", a6: "Prompt evaluation", a4: "Vectors", a5: "RAG", a8: "LangChain chains", a7: "Agent loop", b3: "Boss: hostile agent", g1: "Git", g2: "Databases", g3: "Objects", g4: "Speed and Big-O", g5: "Building APIs", g6: "Probability", g7: "Matrices", g8: "SQL windows", b4: "Boss: oversold event", h1: "Honest testing", h2: "Choosing a metric", h3: "Trees and forests", h4: "Clustering", h5: "A/B tests", h6: "Cause or not", h7: "Backprop", h8: "Attention", b5: "Boss: the 99% model", k1: "Structured output", k2: "Token budgets", k3: "Hybrid search", k4: "Retries", k5: "Webhooks", k6: "JSON-RPC, MCP", k7: "Graph engine", k8: "Is it real?", b6: "Boss: the pipeline" };
 const TRACK = { A: ["1 hour a day", 3], B: ["2 hours a day", 6], C: ["4 hours a day", 11] };
 const BADGES = [
   ["First Python program", "Pass the lab in “Python: values, names and types”", s => L(s, "f5").lab],
@@ -36,6 +36,11 @@ const BADGES = [
   ["Agent builder", "Pass the agent loop lab", s => L(s, "a7").lab],
   ["AI security defender", "Beat the third boss", s => L(s, "b3").lab],
   ["Toolkit complete", "Beat the fourth boss", s => L(s, "b4").lab],
+  ["Model doctor", "Beat the fifth boss", s => L(s, "b5").lab],
+  ["Pipeline guardian", "Beat the sixth boss", s => L(s, "b6").lab],
+  ["Network builder", "Pass the labs on backpropagation and attention", s => L(s, "h7").lab && L(s, "h8").lab],
+  ["Daily practice", "Solve 20 drills without opening an answer", s => Object.values(s.dr || {}).filter(x => x === 2).length >= 20],
+  ["Exam ready", "Score 80% or more in a mock test of 20 questions", s => (s.tests || []).some(t => t.n >= 20 && t.r / t.n >= .8)],
   ["Clear explainer", "Score 16 or more out of 20 on five explanations", s => C.lessons.filter(l => (L(s, l.id).say || {}).score >= 16).length >= 5],
   ["Strong memory", "Answer 30 revision questions correctly", s => (s.revOk || 0) >= 30],
   ["Project finisher", "Finish three projects, each with evidence", s => Object.values(s.proj || {}).filter(p => p.s === "done" && p.e).length >= 3]
@@ -55,7 +60,7 @@ const DIAG = [
   ["AI", "Who runs a tool that an AI agent asks for?", ["The model", "The code around the model", "The tool provider's AI", "I don't know"], 1]
 ];
 let C, by = {}, S, db = null, uid = null, sample = null, downloads = null;
-const KEY = "ailu-v1", fresh = () => ({ v: 1, u: 0, les: {}, days: [], rev: {}, revOk: 0, proj: {}, track: "A", log: [], draft: {} });
+const KEY = "ailu-v1", fresh = () => ({ v: 1, u: 0, les: {}, days: [], rev: {}, revOk: 0, proj: {}, track: "A", log: [], draft: {}, dr: {}, tests: [] });
 const L = (s, id) => (s.les[id] || {});
 const Lw = id => (S.les[id] = S.les[id] || {});
 const readLocal = () => { try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch { return null; } };
@@ -66,6 +71,8 @@ function merge(a, b) {
   for (const k in o.les) if (n.les[k]) { const p = o.les[k], q = n.les[k]; r.les[k] = { ...p, ...q, lab: q.lab || p.lab, bug: q.bug || p.bug, quiz: Math.max(q.quiz || 0, p.quiz || 0) || undefined, say: (q.say?.score || 0) >= (p.say?.score || 0) ? q.say : p.say, done: q.done || p.done }; }
   r.days = [...new Set([...(o.days || []), ...(n.days || [])])].sort();
   r.rev = { ...o.rev, ...n.rev }; r.proj = { ...o.proj, ...n.proj }; r.draft = { ...o.draft, ...n.draft }; r.revOk = Math.max(o.revOk || 0, n.revOk || 0);
+  r.dr = { ...o.dr }; for (const k in n.dr || {}) r.dr[k] = Math.max(n.dr[k], r.dr[k] || 0);
+  r.tests = [...new Map([...(o.tests || []), ...(n.tests || [])].map(t => [t.at, t])).values()].sort((x, y) => y.at - x.at).slice(0, 60);
   return r;
 }
 let saving = false, dirty = false;
@@ -81,7 +88,7 @@ let noted; const note = t => { if (!noted) { noted = 1; toast(t); } };
 const xpOf = (s, l) => { const r = L(s, l.id), B = l.kind === "boss";
   return (r.lab ? (B ? (r.labHelp ? 60 : 150) : (r.labHelp ? 15 : 35)) : 0) + (r.bug ? (r.bugHelp ? 10 : 25) : 0) + (B ? 0 : Math.round((r.quiz || 0) * 20)) + Math.round((r.say?.score || 0) * (B ? 2.5 : 1)); };
 const maxOf = l => l.kind === "boss" ? 200 : 100;
-const total = s => C.lessons.reduce((n, l) => n + xpOf(s, l), 0) + (s.revOk || 0) * 5;
+const total = s => C.lessons.reduce((n, l) => n + xpOf(s, l), 0) + (s.revOk || 0) * 5 + Object.values(s.dr || {}).reduce((n, x) => n + (x === 2 ? 10 : 4), 0);
 const passed = (s, l) => { const r = L(s, l.id); return l.kind === "boss" ? !!r.lab : !!(r.lab && r.bug && (r.quiz || 0) >= 0.66); };
 const before = l => NEED[l.id] ? by[NEED[l.id]] : C.lessons[C.lessons.indexOf(l) - 1];
 const openFor = (s, l) => { const p = before(l); return !p || passed(s, p); };
@@ -107,14 +114,15 @@ const codeOf = id => { let h = 7; for (const c of "ailu" + id) h = (h * 31 + c.c
 
 /* views */
 const app = $("#app"), hash = () => location.hash.slice(1);
-const NAV = [["", "Today"], ["map", "All schools"], ["projects", "Projects"], ["review", "Revision"], ["progress", "My record"], ["guide", "How it works"]];
-function stat() { if (!C) return; const h = hash(), cur = h.startsWith("school") ? "map" : h.startsWith("lesson") ? "" : h, n = due(S).length;
+const NAV = [["", "Today"], ["map", "All schools"], ["practice", "Practice"], ["projects", "Projects"], ["review", "Revision"], ["progress", "My record"], ["guide", "How it works"]];
+function stat() { if (!C) return; const h = hash(), cur = h.startsWith("school") ? "map" : h.startsWith("lesson") ? "" : /^(drill|test|concepts)/.test(h) ? "practice" : h, n = due(S).length;
   $("#nav").innerHTML = NAV.map(([k, t]) => `<a href="#${k}" ${k === cur ? 'aria-current="page"' : ""}>${t}${k === "review" && n ? ` (${n})` : ""}</a>`).join("");
   $("#stat").innerHTML = `<span>Level ${levels(S)}</span><span>${total(S)} XP</span><span>${streak(S)}-day streak</span>`; }
 let lastHash = null;
-function route() { const h = hash(), m = h.match(/^(lesson|school)-(\w+)$/); stat();
+function route() { clearInterval(route.tick); app.onclick = app.oninput = app.onchange = app.onkeydown = null; const h = hash(), m = h.match(/^(lesson|school)-(\w+)$/); stat();
   if (m && m[1] === "lesson" && by[m[2]]) lesson(by[m[2]]); else if (m && m[1] === "school" && C.schools[m[2] - 1]) school(C.schools[m[2] - 1]);
-  else ({ map: network, projects, review, progress, guide, placement }[h] || home)();
+  else if (/^drill-\w+$/.test(h) && C.drills.some(d => "drill-" + d.id === h)) drill(C.drills.find(d => "drill-" + d.id === h));
+  else ({ practice, test, concepts, map: network, projects, review, progress, guide, placement }[h] || home)();
   if (lastHash !== h) scrollTo(0, 0); lastHash = h; }
 
 function drawMetro() { const v = $("#metro"); if (!v) return; const w = v.clientWidth, per = Math.max(3, Math.floor(w / 118)), n = C.lessons.length, rows = Math.ceil(n / per), H = 116, pad = 48, gx = (w - pad * 2) / (per - 1), cur = next(S);
@@ -142,7 +150,7 @@ function home() { const n = next(S), d = due(S).length, wk = weekN(S), goal = TR
   <div><h3>Learn</h3><p>${n ? `<a href="#lesson-${n.id}">${E(n.title)}</a>` : "Every station is complete."}</p></div>
   <div><h3>Remember</h3><p>${d ? `<a href="#review">${d} revision question${d > 1 ? "s are" : " is"} due</a>` : "Nothing is due. Questions come back 2, 7, 21 and 60 days after you master a lesson."}</p></div>
   <div><h3>Repair</h3><p>${(() => { const l = C.lessons.filter(x => passed(S, x) && x.bugfix); if (!l.length) return "Master a coding lesson, and an old bug will return here."; const x = l[(new Date().getDate()) % l.length]; return `Fix the bug in <a href="#lesson-${x.id}">${E(SHORT[x.id])}</a> again, without looking at your old answer.`; })()}</p></div></div>
-  <footer><p>${C.lessons.filter(l => l.kind !== "boss").length} full lessons and ${C.lessons.filter(l => l.kind === "boss").length} boss battles are ready. The green line opens after the first boss, so you can take it any time after that. The <a href="#map">whole curriculum</a> has ${C.schools.length} schools and ${C.schools.reduce((a, s) => a + s.lessons.length, 0)} lessons, and the rest will be written volume by volume.</p></footer>`;
+  <footer><p>${C.lessons.filter(l => l.kind !== "boss").length} full lessons and ${C.lessons.filter(l => l.kind === "boss").length} boss battles are ready. Some lines open early: the toolkit after the first boss, machine learning after the language model lesson. There are also ${C.drills.length} <a href="#practice">coding drills</a>, <a href="#test">mock tests</a> and a <a href="#concepts">concept library</a>. The <a href="#map">whole curriculum</a> has ${C.schools.length} schools and ${C.schools.reduce((a, s) => a + s.lessons.length, 0)} lessons, and the rest will be written volume by volume.</p></footer>`;
   $("#track").onchange = e => { S.track = e.target.value; save(); home(); }; ro.disconnect(); ro.observe($("#metro")); drawMetro(); }
 
 const hrs = s => Math.round(s.lessons.length * s.hpl + 6);
@@ -183,15 +191,47 @@ function progress() { const t = total(S), lv = levels(S);
 function guide() { app.innerHTML = `<h1 style="margin-top:34px">How it works</h1><div class="three">
   <div><h3>Learn in this order</h3><ol><li>Read the beginner layer.</li><li>Predict the output before you look.</li><li>Do the lab. Use hints before answers.</li><li>Repair the broken program.</li><li>Take the quiz.</li><li>Explain it in your own words.</li></ol></div>
   <div><h3>What opens the next station</h3><p>The lab passes, the bug is fixed and the quiz is at least two thirds right. You can read any lesson at any time, but its lab opens only after the one before it is mastered.</p><p>Already know a lesson? Go directly to its lab, bug and quiz.</p></div>
-  <div><h3>XP rewards proof</h3><p>Lab 35, bug 25, quiz 20, explanation 20. A boss is worth 200. Opening the answer lowers the XP for that task. Reading earns nothing. A quiz retake counts for at most three quarters.</p></div>
+  <div><h3>XP rewards proof</h3><p>Lab 35, bug 25, quiz 20, explanation 20. A boss is worth 200. Opening the answer lowers the XP for that task. Reading earns nothing. A quiz retake counts for at most three quarters. A practice drill is worth 10.</p></div>
   <div><h3>The tutor</h3><p>On every lesson you can ask for a simpler explanation, a hint, or Telugu or Hindi. It uses your own Claude account and its usage. It can be wrong, so test what it tells you.</p></div>
   <div><h3>Exams</h3><p>Every school ends with a boss battle marked out of 100: understanding 20, practical work 30, testing and debugging 15, architecture and reasoning 15, security and reliability 10, explanation 10. Pass is 60 and mastery is 80. After a fail, repair the weakest part, wait two days and try again with new data.</p></div>
-  <div><h3>What is finished</h3><p>${C.lessons.filter(l => l.kind !== "boss").length} lessons and ${C.lessons.filter(l => l.kind === "boss").length} bosses. All model answers and tests were run before publishing. The other lessons on the school pages are planned, not written. There are no videos yet.</p></div></div><footer></footer>`; }
+  <div><h3>What is finished</h3><p>${C.lessons.filter(l => l.kind !== "boss").length} lessons and ${C.lessons.filter(l => l.kind === "boss").length} bosses. Plus ${C.drills.length} drills and a mock test bank. All model answers and tests were run before publishing. The other lessons on the school pages are planned, not written. There are no videos yet.</p></div></div><footer></footer>`; }
 
 function placement() { app.innerHTML = `<h1 style="margin-top:34px">Placement check</h1><p>12 questions, about 6 minutes. Choose “I don't know” when you don't. A guess only hides a gap.</p><form id="pf">${DIAG.map((q, i) => qHtml({ q: q[1], o: q[2] }, "g" + i)).join("")}<button>See my result</button></form><div id="pr"></div><footer></footer>`;
   $("#pf").onsubmit = e => { e.preventDefault(); const a = {}; let miss = 0; DIAG.forEach((q, i) => { const c = $(`input[name=g${i}]:checked`); if (!c) miss++; const r = a[q[0]] = a[q[0]] || [0, 0]; r[1]++; if (c && +c.value === q[3]) r[0]++; }); if (miss) return toast(`${miss} question${miss > 1 ? "s" : ""} left`);
     S.diag = { d: day(), a }; save(); const weak = Object.entries(a).filter(([, r]) => r[0] < r[1]).map(([k]) => k), c = LINES;
     $("#pr").innerHTML = `<h2>Your result</h2>${Object.entries(a).map(([k, r]) => `<div style="max-width:560px;margin:10px 0"><strong>${k}: ${r[0]} of ${r[1]}</strong><div class="bar"><i style="width:${r[0] / r[1] * 100}%"></i></div></div>`).join("")}<p>${weak.length ? `Study these closely: ${weak.join(", ")}. Start at lesson 1. Where you were right, go straight to the lab, the bug and the quiz to prove it, and move on fast.` : "Strong start. Still prove each station with its lab, bug and quiz. It should go quickly."}</p><a class="btn" href="#lesson-f1">Start lesson 1</a>`; $("#pr").scrollIntoView({ block: "start" }); }; }
+
+/* practice */
+const tabs = c => `<div class="row">${[["practice", "Coding drills"], ["test", "Mock test"], ["concepts", "Concept library"]].map(([k, t]) => k === c ? `<strong style="padding:8px 18px;border-bottom:4px solid var(--blue)">${t}</strong>` : `<a href="#${k}" style="padding:8px 18px">${t}</a>`).join("")}</div>`;
+const shuffle = x => { x = [...x]; for (let i = x.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [x[i], x[j]] = [x[j], x[i]]; } return x; };
+function practice() { const T = [...new Set(C.drills.map(d => d.topic))], n = C.drills.filter(d => S.dr[d.id]).length, nx = C.drills.find(d => !S.dr[d.id]);
+  app.innerHTML = `<h1 style="margin-top:34px">Practice</h1>${tabs("practice")}<p>${C.drills.length} short coding problems. ${n} solved. Each is worth 10 XP, or 4 if you open the answer first. All are open from the start.</p>${nx ? `<div class="row"><a class="btn" href="#drill-${nx.id}">${n ? "Next drill" : "First drill"}: ${E(nx.title)}</a></div>` : "<p>You solved every drill.</p>"}${T.map(t => `<h2>${t}</h2><ul class="list three" style="gap:0 40px">${C.drills.filter(d => d.topic === t).map(d => `<li><a href="#drill-${d.id}"><strong>${E(d.title)}</strong></a> <span class="${S.dr[d.id] ? "ok" : "mute"} sm">${S.dr[d.id] === 2 ? "Solved" : S.dr[d.id] ? "Solved with help" : ["", "Easy", "Medium", "Hard"][d.level]}</span></li>`).join("")}</ul>`).join("")}<footer></footer>`; }
+function drill(d) { const k = "drill" + d.id, i = C.drills.indexOf(d), nx = C.drills[i + 1]; let helped = false;
+  app.innerHTML = `<h1 style="margin-top:34px">${E(d.title)}</h1><p class="mute">${d.topic}. ${["", "Easy", "Medium", "Hard"][d.level]}. ${S.dr[d.id] ? "Already solved." : ""}</p><p style="font-size:19px">${inl(d.task)}</p><textarea class="code" id="labc" rows="12" spellcheck="false" autocapitalize="off" aria-label="Code editor">${E(S.draft[k] ?? d.starter)}</textarea><div class="row"><button id="dr">Run and test</button><button class="q" id="dz">Reset</button><button class="q" id="da">Show the answer</button></div><div class="out" id="labo" aria-live="polite"></div><div id="dh"></div><div class="row" style="margin-top:30px">${nx ? `<a class="btn" href="#drill-${nx.id}">Next: ${E(nx.title)}</a>` : ""}<a href="#practice">All drills</a></div>`;
+  const c = $("#labc"), win = () => { const b = total(S); S.dr[d.id] = Math.max(S.dr[d.id] || 0, helped ? 1 : 2); act("Drill solved", b); };
+  $("#dr").onclick = e => runCode({ id: k, check: d.check }, "lab", e.target, win); $("#dz").onclick = () => { delete S.draft[k]; c.value = d.starter; save(); };
+  $("#da").onclick = () => { if (!S.dr[d.id]) helped = true; $("#dh").innerHTML = `<p>One good answer. Close it and write your own.</p><pre>${E(d.solution)}</pre>`; };
+  c.oninput = () => { S.draft[k] = c.value; clearTimeout(drill.t); drill.t = setTimeout(save, 700); };
+  c.onkeydown = e => { if (e.key === "Tab" && !e.shiftKey) { e.preventDefault(); c.setRangeText("    ", c.selectionStart, c.selectionEnd, "end"); c.oninput(); } if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); $("#dr").click(); } if (e.key === "Escape") c.blur(); }; }
+const TT = { f: "Computers", d: "SQL and data", h: "Machine learning", k: "Agents and automation", g: "Engineering" }, topicOf = l => ({ f4: "Statistics", f5: "Python", f6: "Python", f7: "Python", f8: "Python", f9: "Python", f10: "Python", d5: "Statistics", a1: "Machine learning", a2: "Machine learning", a3: "LLM and RAG", a4: "LLM and RAG", a5: "LLM and RAG", a6: "LLM and RAG", a7: "Agents and automation", a8: "Agents and automation", g6: "Statistics", g8: "SQL and data", g2: "SQL and data", g3: "Python", g4: "Python", h5: "Statistics", h6: "Statistics", k1: "LLM and RAG", k2: "LLM and RAG", k3: "LLM and RAG", k8: "Statistics" }[l.id] || TT[l.id[0]]);
+const pool = () => [...C.bank.map(q => ({ ...q, c: 0 })), ...C.lessons.filter(l => l.quiz).flatMap(l => l.quiz.map(q => ({ t: topicOf(l), q: q.q, o: q.o, c: q.c, why: q.why, l: l.id })))];
+function test() { const P = pool(), T = [...new Set(P.map(q => q.t))].sort();
+  app.innerHTML = `<h1 style="margin-top:34px">Mock test</h1>${tabs("test")}<p>${P.length} questions from the lessons and an extra bank, mixed fresh each time. You have one minute for each question. Answers appear at the end.</p><div class="row"><select id="tt" style="width:auto" aria-label="Topic"><option value="">All topics</option>${T.map(t => `<option value="${E(t)}">${E(t)} (${P.filter(q => q.t === t).length})</option>`).join("")}</select><select id="tn" style="width:auto" aria-label="Number of questions"><option>10</option><option selected>20</option><option>40</option></select><button id="tg">Start the test</button></div>
+  <h2>Your results</h2><div class="scroll"><table><tbody>${S.tests.slice(0, 15).map(t => `<tr><td>${E(t.d)}</td><td>${E(t.t || "All topics")}</td><td><strong>${+t.r} of ${+t.n}</strong></td><td>${Math.round(t.r / t.n * 100)}%</td></tr>`).join("") || "<tr><td>Your first result will appear here.</td></tr>"}</tbody></table></div><footer></footer>`;
+  $("#tg").onclick = () => { const t = $("#tt").value, Q = shuffle(P.filter(q => !t || q.t === t)).slice(0, +$("#tn").value).map(q => { const o = shuffle(q.o.map((x, i) => [x, i === q.c])); return { ...q, o: o.map(x => x[0]), c: o.findIndex(x => x[1]) }; }); exam(Q, t); }; }
+function exam(Q, t) { const end = Date.now() + Q.length * 60000, pick = {}; let i = 0, over = false; scrollTo(0, 0);
+  const show = () => { const q = Q[i]; app.innerHTML = `<div class="row" style="margin-top:30px;justify-content:space-between"><strong>Question ${i + 1} of ${Q.length}</strong><strong id="clk"></strong></div><div class="bar"><i style="width:${(i + 1) / Q.length * 100}%"></i></div><div style="font-size:19px">${qHtml(q, "x")}</div><div class="row"><button class="q" id="pv" ${i ? "" : "disabled"}>Back</button><button id="nx">${i === Q.length - 1 ? "Finish" : "Next"}</button><button class="q" id="qt">Stop and mark now</button></div>`;
+    if (pick[i] != null) $("#x-" + pick[i]).checked = true; $$("input", app).forEach(x => x.onchange = () => pick[i] = +x.value); $("#pv").onclick = () => { i--; show(); }; $("#nx").onclick = () => { if (i === Q.length - 1) done(); else { i++; show(); } }; $("#qt").onclick = done; tick(); };
+  const tick = () => { const s = Math.max(0, Math.round((end - Date.now()) / 1000)), c = $("#clk"); if (c) c.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")} left`; if (!s) done(); };
+  const done = () => { if (over) return; over = true; clearInterval(route.tick); const r = Q.filter((q, j) => pick[j] === q.c).length, by_ = {}; Q.forEach((q, j) => { const b = by_[q.t] = by_[q.t] || [0, 0]; b[1]++; if (pick[j] === q.c) b[0]++; }); const b = total(S); S.tests.unshift({ at: Date.now(), d: day(), t, r, n: Q.length }); S.tests = S.tests.slice(0, 60); act("Mock test", b);
+    app.innerHTML = `<h1 style="margin-top:34px">${r} of ${Q.length}</h1><p>${r / Q.length >= .8 ? "Mastery level. Try a harder topic or a longer test." : r / Q.length >= .6 ? "A pass. Read the ones you missed." : "Not yet. Read the answers below, study those lessons and test again in two days."}</p>${Object.entries(by_).map(([k, v]) => `<div style="max-width:560px;margin:10px 0"><strong>${E(k)}: ${v[0]} of ${v[1]}</strong><div class="bar"><i style="width:${v[0] / v[1] * 100}%"></i></div></div>`).join("")}<div class="row"><button id="ag">New test</button></div><h2>Every answer</h2><ul class="list">${Q.map((q, j) => `<li><strong>${inl(q.q)}</strong><br><span class="${pick[j] === q.c ? "ok" : "no"}">${pick[j] == null ? "Not answered." : pick[j] === q.c ? "Right:" : "You chose: " + inl(q.o[pick[j]]) + "."}</span> ${pick[j] === q.c ? inl(q.o[q.c]) + "." : `Right answer: <strong>${inl(q.o[q.c])}</strong>.`} ${inl(q.why)}${q.l ? ` <a href="#lesson-${q.l}">Lesson</a>` : ""}</li>`).join("")}</ul><footer></footer>`; $("#ag").onclick = test; scrollTo(0, 0); };
+  route.tick = setInterval(tick, 1000); show(); }
+function concepts() { const T = [...new Set(C.concepts.map(c => c[0]))];
+  app.innerHTML = `<h1 style="margin-top:34px">Concept library</h1>${tabs("concepts")}<p>${C.concepts.length} ideas in one or two plain sentences each.</p><div class="row"><input id="cq" type="search" placeholder="Search, for example token or bias" aria-label="Search concepts" style="flex:1 1 220px;width:auto"><select id="ct" style="width:auto" aria-label="Topic"><option value="">All topics</option>${T.map(t => `<option>${t}</option>`).join("")}</select><button id="cf" class="q">Quiz me with cards</button></div><div id="cl"></div><footer></footer>`;
+  const hit = () => { const q = $("#cq").value.trim().toLowerCase(), t = $("#ct").value; return C.concepts.filter(c => (!t || c[0] === t) && (!q || c.join(" ").toLowerCase().includes(q))); };
+  const list = () => { const H = hit(); $("#cl").innerHTML = H.length ? `<div class="three">${H.map(c => `<div><h3 style="margin-top:0">${E(c[1])}</h3>${E(c[2])}<br><span class="mute">${E(c[3])}</span></div>`).join("")}</div>` : "<p>No concept matches. Try a shorter word.</p>"; };
+  $("#cq").oninput = list; $("#ct").onchange = list; list();
+  $("#cf").onclick = () => { const D = shuffle(hit()); let i = 0, open = false, know = 0; if (!D.length) return toast("Nothing to show. Clear the search."); const card = () => { if (i >= D.length) { $("#cl").innerHTML = `<h2>You knew ${know} of ${D.length}</h2><button id="cb">Back to the list</button>`; $("#cb").onclick = list; return; } const c = D[i]; $("#cl").innerHTML = `<div class="work" style="min-height:230px"><p class="mute">Card ${i + 1} of ${D.length}. ${c[0]}</p><h2 style="margin-top:0">${E(c[1])}</h2>${open ? `<p style="font-size:19px">${E(c[2])}</p><p class="mute">${E(c[3])}</p><div class="row"><button id="cy">I knew it</button><button id="cn" class="q">Not yet</button></div>` : `<p>Say it aloud in your own words first.</p><button id="co">Show the meaning</button>`}</div><button class="q" id="cb">Back to the list</button>`; $("#cb").onclick = list; if (open) { $("#cy").onclick = () => { know++; i++; open = false; card(); }; $("#cn").onclick = () => { D.push(c); D.splice(i, 1); if (D.length > 400) i++; open = false; card(); }; $("#cy").focus(); } else $("#co").onclick = () => { open = true; card(); }; }; card(); }; }
 
 /* lesson parts */
 const qHtml = (q, n) => `<fieldset><legend>${inl(q.q)}</legend>${q.o.map((o, i) => `<label class="opt"><input type="radio" name="${n}" id="${n}-${i}" value="${i}"><span>${inl(o)}</span></label>`).join("")}</fieldset>`;

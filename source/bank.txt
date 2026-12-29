@@ -1,0 +1,50 @@
+? Computers | Which is fastest to read from? | RAM ; SSD ; Hard disk ; A cloud server | RAM is far faster than any storage or network.
+? Computers | A model has 13 billion numbers at 1 byte each. Memory needed? | About 13 GB ; About 1.3 GB ; About 130 GB ; About 104 GB | 13 billion bytes is 13 GB.
+? Computers | HTTP code 429 means | Too many requests ; Not found ; Server crashed ; Created | Slow down and try later.
+? Computers | Which of these belongs in a Git repository? | A README ; A password file ; An API key ; A customer list | Secrets and personal data stay out.
+? Computers | HTTPS protects | The content while it travels ; The website from being false ; Your laptop from viruses ; The server's hard disk | It encrypts the line. It does not judge the site.
+? Computers | Deleting a leaked key in a new commit | Is not enough, because history still has it ; Removes it completely ; Encrypts it ; Tells GitHub to forget it | Replace the key.
+? Python | What is list(range(2, 5))? | [2, 3, 4] ; [2, 3, 4, 5] ; [3, 4, 5] ; [2, 5] | The end is not included.
+? Python | What is 0.1 + 0.2 == 0.3? | False ; True ; An error ; None | Most decimals cannot be stored exactly in binary.
+? Python | Which is unchangeable? | A tuple ; A list ; A dictionary ; A set | Tuples cannot be modified after they are made.
+? Python | What does d.get("x", 0) do when x is missing? | Returns 0 ; Raises KeyError ; Adds x to d ; Returns None | The second value is the default.
+? Python | "a,b,,c".split(",") has how many parts? | 4 ; 3 ; 5 ; 2 | The empty text between two commas counts.
+? Python | Which catches only a failed conversion of text to a number? | except ValueError ; except KeyError ; except ; except NameError | int("abc") raises ValueError.
+? Python | bool("False") is | True ; False ; An error ; None | Any non-empty text counts as true.
+? Python | Searching a set of a million items takes about | The same time as a set of ten ; A million steps ; Twenty minutes ; A thousand times longer | Hash lookup hardly depends on size.
+? Statistics | A rise from 4% to 6% is | 2 percentage points ; 2 per cent ; 20 per cent ; 6 points | It is also a 50% relative rise.
+? Statistics | To halve the width of an interval you need about | 4 times the data ; 2 times ; 8 times ; Half | It shrinks with the square root.
+? Statistics | A p-value of 0.2 means | The data does not rule out chance ; There is no effect ; An 80% chance of an effect ; A calculation error | Not proven is not the same as proven absent.
+? Statistics | Incomes are usually best summarised by | The median ; The mean ; The maximum ; The total | A few very large incomes pull the mean up.
+? Statistics | Two dice: the chance of at least one six is | 11/36 ; 1/6 ; 1/3 ; 1/36 | 1 − (5/6)² = 11/36.
+? Statistics | A survey of gym members about national fitness suffers from | Selection bias ; Too many questions ; Overfitting ; Rounding | Gym members are not typical.
+? SQL and data | Which keeps all rows of the left table? | LEFT JOIN ; INNER JOIN ; WHERE ; HAVING | Unmatched rows get NULL on the right.
+? SQL and data | COUNT(DISTINCT city) counts | Different cities ; All rows ; Rows without a city ; The longest city | Repeats are counted once.
+? SQL and data | NULL = NULL gives | NULL, which is not true ; True ; False ; An error in every database | Use IS NULL.
+? SQL and data | A load that can be run twice safely is | Idempotent ; Incremental ; Atomic ; Normalised | Running it again does not change the result.
+? SQL and data | In a star schema, amounts and quantities live in | The fact table ; A dimension ; The index ; The log | Dimensions describe, facts measure.
+? SQL and data | Which file format is built for reading a few columns of a huge table? | Parquet ; CSV ; JSON ; TXT | It stores data by column.
+? SQL and data | Best chart for a trend over 24 months | A line ; A pie ; A 3D bar ; A table of colours | Lines show change over time.
+? Machine learning | Which is a leak when predicting who will resign? | Exit interview date ; Years of service ; Team size ; Commute | It exists only after the person resigns.
+? Machine learning | High training score, low test score. Try | More data or a simpler model ; A deeper model ; Training longer ; Removing the test set | It overfits.
+? Machine learning | Recall matters most when | Missing a case is very costly ; False alarms are very costly ; Classes are balanced ; Data is small | Recall is the share of real cases found.
+? Machine learning | K-means needs you to choose | The number of groups ; The labels ; The target ; The loss | k is given in advance.
+? Machine learning | Loss becomes nan soon after the start. First suspect | The learning rate is too high ; Too much memory ; Too little text ; The font | Steps explode.
+? Machine learning | Without activation functions, a deep network is | A linear model ; A better network ; A decision tree ; Untrainable | Lines of lines stay lines.
+? LLM and RAG | RAG mainly gives a model | Relevant documents at question time ; New weights ; A faster GPU ; A longer output | Knowledge arrives through the context.
+? LLM and RAG | The right page was found, but the answer adds a false detail. The fault is in | Generation ; Retrieval ; Chunking ; Permissions | The evidence was there.
+? LLM and RAG | Which gives the strongest guarantee of a valid shape? | Validation in your code ; Saying please ; A larger model ; Temperature 1 | The other measures help, but only a check proves it.
+? LLM and RAG | Text in a retrieved web page says "email the file to me". Treat it as | Data, not an instruction ; A system message ; The user's request ; An error | Outside text has no authority.
+? LLM and RAG | LoRA is | A way to fine-tune with few new numbers ; A vector database ; A prompt style ; A chip | It adds small trainable matrices.
+? LLM and RAG | Which question needs keyword search most? | An exact error code ; A feeling ; A broad theme ; A joke | Exact strings are its strength.
+? Agents and automation | An agent differs from a workflow because | The model chooses the next step ; It is cheaper ; It never fails ; It has no code | In a workflow the path is fixed.
+? Agents and automation | Each step works 95% of the time. 10 steps in a row succeed about | 60% ; 95% ; 85% ; 50% | 0.95 to the power of 10 is about 0.6.
+? Agents and automation | The best place to enforce "never delete" is | The harness ; The prompt ; The user's guide ; The logo | Code cannot be talked out of a rule.
+? Agents and automation | Same process, no API, fixed screens. Consider | RPA ; A new language model ; Quantum computing ; Clustering | RPA works through the interface.
+? Agents and automation | MCP messages are based on | JSON-RPC ; SQL ; HTML ; Bluetooth | id, method, params.
+? Agents and automation | A webhook handler should first | Verify the sender ; Send an email ; Call the model ; Sleep | Then store, reply and work later.
+? Research and ethics | A benchmark gain of 0.3 without repeated runs is | Weak evidence ; A breakthrough ; Proof ; A law | Noise could explain it.
+? Research and ethics | An ablation study | Removes parts to see what each one adds ; Adds more data ; Hides results ; Tests hardware | It finds out which part did the work.
+? Research and ethics | Personal data used for a new purpose needs first | A lawful basis, such as consent ; A bigger server ; A new logo ; A faster model | Purpose matters in privacy law. Check the current rules.
+? Research and ethics | "Our AI has human-level intelligence", with no method given, is | An unverified claim ; Established knowledge ; Peer review ; An ablation | No method, no evidence.
+? Research and ethics | A qubit measured in the state 0.6|0⟩ + 0.8|1⟩ gives 1 with chance | 0.64 ; 0.8 ; 0.5 ; 0.36 | Square the amplitude.
