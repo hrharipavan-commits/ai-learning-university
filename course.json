@@ -747,7 +747,8 @@
 "lessons": [
 {
 "t": "Triggers, actions and data flow",
-"can": "draw a workflow before opening a tool"
+"can": "draw a workflow before opening a tool",
+"id": "m1"
 },
 {
 "t": "n8n: your first reliable workflow",
@@ -755,7 +756,8 @@
 },
 {
 "t": "Expressions and data shaping",
-"can": "turn one system's format into another's"
+"can": "turn one system's format into another's",
+"id": "m2"
 },
 {
 "t": "Webhooks and APIs",
@@ -768,7 +770,8 @@
 },
 {
 "t": "Schedules, queues and rate limits",
-"can": "process 10,000 items without being blocked"
+"can": "process 10,000 items without being blocked",
+"id": "m3"
 },
 {
 "t": "Errors, retries and idempotency",
@@ -776,7 +779,8 @@
 },
 {
 "t": "Human approvals",
-"can": "pause safely and resume later"
+"can": "pause safely and resume later",
+"id": "m4"
 },
 {
 "t": "AI steps inside workflows",
@@ -7846,6 +7850,451 @@
 "term": 6,
 "nchecks": {
 "check": 7
+}
+},
+{
+"id": "m1",
+"kind": "lesson",
+"title": "Triggers, actions and data flow",
+"mins": 45,
+"why": "Every automation tool, n8n included, is the same idea: something happens, data flows through steps, something is done. Learn the flow and you can use any tool.",
+"simple": "A **trigger** starts the workflow: a form, a time, a message. Each **node** receives a list of items, does one job and passes a list on. An **action** changes something outside, such as sending an email.",
+"analogy": "A post office. Letters arrive (trigger), are sorted (condition) and are delivered (action). Each desk handles every letter in the bag, not only the first.",
+"tech": "In n8n, data moves as a list of **items**, and each item holds its fields under `json`. Most nodes run once for **each** item. An IF node splits the list in two. A Merge node joins lists again.\n\nBefore opening a tool, write one line: trigger, data needed, decision, action, and what happens on failure.",
+"flow": [
+[
+"Trigger",
+"Form submitted"
+],
+[
+"Shape",
+"Keep name and email"
+],
+[
+"IF",
+"Has an email?"
+],
+[
+"Action",
+"Send the welcome"
+],
+[
+"Else",
+"Add to a call list"
+]
+],
+"inside": "Behind the canvas is a loop: take the next node, give it the items from the node before, store what it returns. An empty list usually stops that branch. That explains a frequent surprise: \"my last node did not run\". It received no items.",
+"predict": "items = [{\"json\": {\"n\": 1}}, {\"json\": {\"n\": 5}}]\ndef double(item):\n    return {\"json\": {\"n\": item[\"json\"][\"n\"] * 2}}\nprint([double(i) for i in items])\nprint([double(i) for i in []])",
+"task": "Build a small workflow engine. Items look like `{\"json\": {...}}`.\n\n- `run_node(func, items)`: call `func(fields)` for each item. The result is a dictionary (one item), a list of dictionaries (several) or `None` (drop it). Return new items.\n- `split(test, items)`: return `(yes, no)`.\n- `workflow(items, funcs)`: pass the items through all functions in order. Stop early if no items are left.",
+"starter": "def run_node(func, items):\n    return items\n\ndef split(test, items):\n    return items, []\n\ndef workflow(items, funcs):\n    return items\n\nitems = [{\"json\": {\"name\": \"asha\"}}, {\"json\": {\"name\": \"\"}}]\nprint(workflow(items, [lambda f: {\"name\": f[\"name\"].title()} if f[\"name\"] else None]))",
+"check": "_i = [{\"json\": {\"n\": 1}}, {\"json\": {\"n\": 2}}, {\"json\": {\"n\": 3}}]\ncheck(run_node(lambda f: {\"n\": f[\"n\"] * 2}, _i) == [{\"json\": {\"n\": 2}}, {\"json\": {\"n\": 4}}, {\"json\": {\"n\": 6}}], \"runs once for each item\")\ncheck(run_node(lambda f: None if f[\"n\"] == 2 else f, _i) == [_i[0], _i[2]], \"None drops an item\")\ncheck(run_node(lambda f: [f, f] if f[\"n\"] == 1 else [], _i) == [_i[0], _i[0]], \"a list gives several items, or none\")\ncheck(split(lambda f: f[\"n\"] > 1, _i) == (_i[1:], _i[:1]), \"IF splits the list and loses nothing\")\n_c = []\ncheck(workflow(_i, [lambda f: None, lambda f: _c.append(1)]) == [] and _c == [], \"later nodes do not run without items\")",
+"solution": "def run_node(func, items):\n    out = []\n    for item in items:\n        result = func(item[\"json\"])\n        if result is None:\n            continue\n        for fields in result if isinstance(result, list) else [result]:\n            out.append({\"json\": fields})\n    return out\n\ndef split(test, items):\n    yes = [i for i in items if test(i[\"json\"])]\n    no = [i for i in items if not test(i[\"json\"])]\n    return yes, no\n\ndef workflow(items, funcs):\n    for func in funcs:\n        if not items:\n            break\n        items = run_node(func, items)\n    return items\n\nitems = [{\"json\": {\"name\": \"asha\"}}, {\"json\": {\"name\": \"\"}}]\nprint(workflow(items, [lambda f: {\"name\": f[\"name\"].title()} if f[\"name\"] else None]))",
+"hints": [
+"Loop over the items and call func(item[\"json\"]).",
+"Turn a single dictionary into a list of one, so that both cases use the same loop."
+],
+"real": "An event registration flow is these five steps. The part that people forget is the \"else\": someone without an email still expects an answer.",
+"mistakes": [
+"Testing with one item only. Real runs have none, one or many.",
+"One giant workflow that does everything. Split it by job.",
+"Names such as \"HTTP Request 7\". Name each node after its purpose."
+],
+"bugtext": "Only the first person gets a message. Every person should. Fix it.",
+"bug": "def messages(items):\n    for item in items:\n        return [\"Hello \" + item[\"json\"][\"name\"]]\n\nprint(messages([{\"json\": {\"name\": \"Asha\"}}, {\"json\": {\"name\": \"Ravi\"}}]))",
+"bugcheck": "check(messages([{\"json\": {\"name\": \"Asha\"}}, {\"json\": {\"name\": \"Ravi\"}}]) == [\"Hello Asha\", \"Hello Ravi\"], \"everybody gets one\")\ncheck(messages([]) == [], \"no items give an empty list\")",
+"bugfix": "def messages(items):\n    return [\"Hello \" + item[\"json\"][\"name\"] for item in items]\n\nprint(messages([{\"json\": {\"name\": \"Asha\"}}, {\"json\": {\"name\": \"Ravi\"}}]))",
+"quiz": [
+{
+"q": "A node receives 5 items. Most nodes will",
+"o": [
+"run once for each item",
+"use only the first",
+"fail"
+],
+"c": 0,
+"why": "Lists in, lists out."
+},
+{
+"q": "Your last node did not run. Look first at",
+"o": [
+"its colour",
+"whether the node before it returned any items",
+"your internet speed"
+],
+"c": 1,
+"why": "No items, no work."
+},
+{
+"q": "What should you decide before opening the tool?",
+"o": [
+"The icons",
+"The price of a server",
+"Trigger, data, decision, action and failure"
+],
+"c": 2,
+"why": "The tool is the easy part."
+}
+],
+"explain": "Describe one task from your week as trigger, data, decision, action and failure.",
+"rubric": "All five parts are named; the decision is a clear rule; failure has a real plan.",
+"challenge": "Build the same flow in n8n with a form trigger and an IF node. Test it with 0, 1 and 5 items.",
+"research": "Natural language can now draft workflows. The hard part remains the unstated rules in people's heads. Open question: how can a tool find out what nobody told it?",
+"notes": [
+"Trigger, items, nodes, actions.",
+"Lists in, lists out.",
+"Always plan the else."
+],
+"read": [
+[
+"n8n documentation",
+"https://docs.n8n.io/"
+]
+],
+"term": 7,
+"predict_out": "[{'json': {'n': 2}}, {'json': {'n': 10}}]\n[]",
+"nchecks": {
+"check": 5,
+"bugcheck": 2
+}
+},
+{
+"id": "m2",
+"kind": "lesson",
+"title": "Expressions and data shaping",
+"mins": 45,
+"why": "Most automation work is translation: one system says `first_name`, another wants `fullName`. Shape the data well and the rest is easy.",
+"simple": "An **expression** is a small formula inside a field, such as `{{ $json.name }}`, that takes a value from the current item. **Shaping** means renaming, combining and cleaning fields for the next step.",
+"analogy": "A travel adapter. The current is the same, only the plug has another shape. Without it, nothing fits.",
+"tech": "Data is often nested: `order.customer.city`. If `customer` is missing, a careless path crashes. Read it safely and give a default.\n\nWrite the wanted output first, field by field, then say where each comes from. This list is called a **mapping**.",
+"flow": [
+[
+"Input",
+"{\"customer\": {\"city\": \"vizag\"}}"
+],
+[
+"Path",
+"customer.city"
+],
+[
+"Clean",
+"Trim, title case"
+],
+[
+"Rename",
+"city → Location"
+],
+[
+"Output",
+"{\"Location\": \"Vizag\"}"
+]
+],
+"inside": "A tool evaluates an expression by splitting the path at the dots and walking into the data one step at a time. Lists use a number: `items.0.name`. You will write this walk yourself.",
+"predict": "data = {\"a\": {\"b\": [10, 20]}}\nvalue = data\nfor part in \"a.b.1\".split(\".\"):\n    value = value[int(part)] if isinstance(value, list) else value[part]\nprint(value)",
+"task": "- `get(data, path, default=None)`: walk a path such as `\"items.0.name\"`. Return the default if any step is missing.\n- `shape(data, mapping)`: mapping is a dictionary of new name to path. Missing values become `None`.\n- `render(text, data)`: replace every `{{ path }}` with its value as text. Missing values become empty text. Use `re.sub`.",
+"starter": "import re\n\ndef get(data, path, default=None):\n    return data[path]\n\ndef shape(data, mapping):\n    return {}\n\ndef render(text, data):\n    return text\n\norder = {\"customer\": {\"name\": \"Asha\"}, \"items\": [{\"name\": \"Tea\"}]}\nprint(render(\"Hi {{ customer.name }}\", order))",
+"check": "_o = {\"customer\": {\"name\": \"Asha\"}, \"items\": [{\"name\": \"Tea\", \"qty\": 0}]}\ncheck(get(_o, \"customer.name\") == \"Asha\" and get(_o, \"items.0.name\") == \"Tea\", \"walks into dictionaries and lists\")\ncheck(get(_o, \"customer.city.pin\", \"?\") == \"?\" and get(_o, \"items.5.name\") is None and get(_o, \"items.x\") is None and get(_o, \"customer.name.z\") is None, \"missing steps give the default, never a crash\")\ncheck(get(_o, \"items.0.qty\", 9) == 0, \"a real 0 is not treated as missing\")\ncheck(shape(_o, {\"Who\": \"customer.name\", \"City\": \"customer.city\"}) == {\"Who\": \"Asha\", \"City\": None}, \"renames fields\")\ncheck(render(\"Hi {{ customer.name }}, {{items.0.qty}} x {{ no.way }}.\", _o) == \"Hi Asha, 0 x .\", \"fills a text\")",
+"solution": "import re\n\ndef get(data, path, default=None):\n    for part in path.split(\".\"):\n        if isinstance(data, dict) and part in data:\n            data = data[part]\n        elif isinstance(data, list) and part.isdigit() and int(part) < len(data):\n            data = data[int(part)]\n        else:\n            return default\n    return data\n\ndef shape(data, mapping):\n    return {new: get(data, path) for new, path in mapping.items()}\n\ndef render(text, data):\n    return re.sub(r\"\\{\\{\\s*([^}\\s]+)\\s*\\}\\}\", lambda m: str(get(data, m.group(1), \"\")), text)\n\norder = {\"customer\": {\"name\": \"Asha\"}, \"items\": [{\"name\": \"Tea\"}]}\nprint(render(\"Hi {{ customer.name }}\", order))",
+"hints": [
+"At each step ask: is it a dictionary with this key, or a list with this position? If neither, return the default.",
+"In re.sub, the second argument can be a function of the match. m.group(1) is the path."
+],
+"real": "\"Dear {{first_name}}\" in a real inbox means that nobody tested a missing value. Decide the fallback, for example \"Hello there\".",
+"mistakes": [
+"Treating 0 or an empty text as missing.",
+"Shaping data in ten places. Do it once, near the start.",
+"Mixing date formats. Convert to 2026-12-29 at the door."
+],
+"bugtext": "The fallback should appear only when the name is missing or empty. It always appears. Fix it.",
+"bug": "def greeting(data):\n    name = data.get(\"Name\") or \"there\"\n    return f\"Hello {name}\"\n\nprint(greeting({\"name\": \"Asha\"}))",
+"bugcheck": "check(greeting({\"name\": \"Asha\"}) == \"Hello Asha\", \"uses the name\")\ncheck(greeting({}) == \"Hello there\" and greeting({\"name\": \"\"}) == \"Hello there\", \"falls back when it is missing or empty\")",
+"bugfix": "def greeting(data):\n    name = data.get(\"name\") or \"there\"\n    return f\"Hello {name}\"\n\nprint(greeting({\"name\": \"Asha\"}))",
+"quiz": [
+{
+"q": "What does a mapping list?",
+"o": [
+"The servers",
+"Each output field and where it comes from",
+"The errors"
+],
+"c": 1,
+"why": "Start from the wanted output."
+},
+{
+"q": "`items.0.name` means",
+"o": [
+"the name in the first item of the list",
+"item number zero is missing",
+"a decimal number"
+],
+"c": 0,
+"why": "Positions start at 0."
+},
+{
+"q": "A quantity is 0. Your default is 1. Good code returns",
+"o": [
+"1",
+"0",
+"an error"
+],
+"c": 1,
+"why": "Zero is a value, not a gap."
+}
+],
+"explain": "Explain data mapping to a colleague who copies rows between two Excel files.",
+"rubric": "Same information, different column names and formats; list each target column and its source; plan for blanks.",
+"challenge": "Write a mapping from a Google Form row to a LinkedIn-style profile record, with a rule for each blank.",
+"research": "Models can suggest mappings between systems with good accuracy, and still make confident mistakes on fields with similar names. Checking such mappings automatically is an active topic.",
+"notes": [
+"Output first, then sources.",
+"Walk safely, give defaults.",
+"Zero is not missing."
+],
+"read": [
+[
+"Regular expressions in Python",
+"https://docs.python.org/3/library/re.html"
+]
+],
+"term": 7,
+"predict_out": "20",
+"nchecks": {
+"check": 5,
+"bugcheck": 2
+}
+},
+{
+"id": "m3",
+"kind": "lesson",
+"title": "Schedules, queues and rate limits",
+"mins": 45,
+"why": "Sending 10,000 messages at once gets you blocked. Sending them one by one by hand takes a week. Queues and limits are how machines do large work politely.",
+"simple": "A **schedule** starts work at a time. A **queue** holds work until someone is free. A **rate limit** is the most requests another system accepts in a period.",
+"analogy": "A temple on a festival day. People stand in a line (queue), and the guard lets in 50 every ten minutes (rate limit). Nobody is lost and nobody is crushed.",
+"tech": "Cut work into **batches** and wait between them. A **token bucket** is a common limiter: the bucket fills at a steady rate up to a maximum, and each call takes one token. It allows short bursts and keeps the average.\n\nSchedules need care: say the time zone, and make sure that a slow run cannot overlap the next one.",
+"flow": [
+[
+"09:00 IST",
+"Schedule starts"
+],
+[
+"Load",
+"1,000 items in a queue"
+],
+[
+"Take 50",
+"One batch"
+],
+[
+"Wait",
+"Respect the limit"
+],
+[
+"Repeat",
+"Until the queue is empty"
+]
+],
+"inside": "The bucket does not need a clock running all the time. At each call it computes how much time has passed, adds that many tokens up to the maximum, and then decides. A few numbers are enough for millions of users.",
+"predict": "items = list(range(7))\nbatches = [items[i:i + 3] for i in range(0, len(items), 3)]\nprint(batches)\nprint((len(batches) - 1) * 10, \"seconds of waiting\")",
+"task": "Write class `Bucket(rate, size, clock)`. It starts full. `rate` is tokens per second and `size` the maximum.\n\n- `.take()`: `True` and one token less if at least one is there, or else `False`.\n- `.wait()`: seconds until the next token is available, 0 if one is there now. It takes nothing.",
+"starter": "class Bucket:\n    def __init__(self, rate, size, clock):\n        self.rate, self.size, self.clock = rate, size, clock\n\n    def take(self):\n        return True\n\n    def wait(self):\n        return 0\n\nb = Bucket(1, 2, lambda: 0)\nprint(b.take(), b.take(), b.take())",
+"check": "_t = [0]\n_b = Bucket(0.5, 2, lambda: _t[0])\ncheck([_b.take() for _ in range(3)] == [True, True, False], \"a burst of 2, then it refuses\")\ncheck(_b.wait() == 2, \"at half a token per second, the next one takes 2 seconds\")\n_t[0] = 1\ncheck(_b.take() is False and _b.wait() == 1, \"half a token is not enough\")\n_t[0] = 2\ncheck(_b.wait() == 0 and _b.take() is True and _b.take() is False, \"after 2 seconds exactly one is allowed\")\n_t[0] = 1000\ncheck([_b.take() for _ in range(3)] == [True, True, False], \"it never saves more than its size\")",
+"solution": "class Bucket:\n    def __init__(self, rate, size, clock):\n        self.rate, self.size, self.clock = rate, size, clock\n        self.tokens = size\n        self.last = clock()\n\n    def _fill(self):\n        now = self.clock()\n        self.tokens = min(self.size, self.tokens + (now - self.last) * self.rate)\n        self.last = now\n\n    def take(self):\n        self._fill()\n        if self.tokens >= 1:\n            self.tokens -= 1\n            return True\n        return False\n\n    def wait(self):\n        self._fill()\n        return max(0, (1 - self.tokens) / self.rate)\n\nb = Bucket(1, 2, lambda: 0)\nprint(b.take(), b.take(), b.take())",
+"hints": [
+"Store the number of tokens and the time of the last update.",
+"First fill: tokens + seconds passed × rate, but never above size.",
+"wait = (1 − tokens) ÷ rate, and never below 0."
+],
+"real": "In n8n, the Loop Over Items node with a Wait node does batching. Read the limits of the service first, and only message people who agreed to it.",
+"mistakes": [
+"Ignoring the time zone. 9 am on a server may be 2:30 pm in India.",
+"Letting two runs work on the same list at once.",
+"Retrying immediately after 429."
+],
+"bugtext": "The last, smaller batch gets lost. Fix it.",
+"bug": "def batches(items, size):\n    out, now = [], []\n    for item in items:\n        now.append(item)\n        if len(now) == size:\n            out.append(now)\n            now = []\n    return out\n\nprint(batches([1, 2, 3, 4, 5], 2))",
+"bugcheck": "check(batches([1, 2, 3, 4, 5], 2) == [[1, 2], [3, 4], [5]], \"the last one is kept\")\ncheck(batches([1, 2], 2) == [[1, 2]] and batches([], 2) == [], \"no empty batch is added\")",
+"bugfix": "def batches(items, size):\n    out, now = [], []\n    for item in items:\n        now.append(item)\n        if len(now) == size:\n            out.append(now)\n            now = []\n    if now:\n        out.append(now)\n    return out\n\nprint(batches([1, 2, 3, 4, 5], 2))",
+"quiz": [
+{
+"q": "What does a queue protect against?",
+"o": [
+"Losing work when it arrives faster than you can handle it",
+"Wrong answers",
+"Hackers"
+],
+"c": 0,
+"why": "Work waits safely."
+},
+{
+"q": "Why does a token bucket have a maximum size?",
+"o": [
+"To save disk space",
+"To limit the burst after a quiet period",
+"To count users"
+],
+"c": 1,
+"why": "Otherwise a quiet night would allow a flood in the morning."
+},
+{
+"q": "A daily job sometimes takes 26 hours. The danger is",
+"o": [
+"a slow screen",
+"two runs working at the same time",
+"a full mailbox"
+],
+"c": 1,
+"why": "Use a lock, or skip if one is running."
+}
+],
+"explain": "Explain queue and rate limit using a tea stall at a railway station.",
+"rubric": "Orders wait in line; the seller makes only so many per minute; nobody is lost; bursts are smoothed.",
+"challenge": "You may send 80 messages a minute and have 10,000. How long will it take? Add a rule for quiet hours at night.",
+"research": "Fair sharing among many users of one expensive model is a live problem: long requests can block short ones. New schedulers mix work at the level of single tokens.",
+"notes": [
+"Batch, wait, repeat.",
+"Bucket: steady rate, small burst.",
+"Name the time zone, prevent overlap."
+],
+"read": [
+[
+"collections.deque, Python's queue",
+"https://docs.python.org/3/library/collections.html"
+]
+],
+"term": 7,
+"predict_out": "[[0, 1, 2], [3, 4, 5], [6]]\n20 seconds of waiting",
+"nchecks": {
+"check": 5,
+"bugcheck": 2
+}
+},
+{
+"id": "m4",
+"kind": "lesson",
+"title": "Human approvals",
+"mins": 45,
+"why": "Automation should do the boring part and leave the serious decision to a person. A good approval step is safe, clear and quick. A bad one is a button that everybody presses without reading.",
+"simple": "The workflow prepares the work, **pauses**, asks a named person, and continues with the answer. If nobody answers in time, a safe default applies.",
+"analogy": "A cheque for a large amount. The clerk fills it in, the manager signs, and the bank refuses it after its date. The signature is for that cheque only.",
+"tech": "An approval request should show: what exactly will happen, to whom, why, and what cannot be undone. Bind the approval to the **exact content**. If the text changes afterwards, the approval is void.\n\nDecide the limits: small and reversible runs alone, large or permanent needs a person, and some things are never automated.",
+"flow": [
+[
+"Prepare",
+"Draft and recipient"
+],
+[
+"Ask",
+"Show exactly this"
+],
+[
+"Pause",
+"State is saved"
+],
+[
+"Answer",
+"Yes, no or too late"
+],
+[
+"Act",
+"Only what was approved"
+]
+],
+"inside": "To bind a yes to its content, store a **fingerprint** (hash) of what the person saw. Before acting, compute it again. If the two differ, ask again. This also stops an attacker, or a confused AI, who changes the recipient after approval.",
+"predict": "import hashlib, json\ndef mark(action):\n    return hashlib.sha256(json.dumps(action, sort_keys=True).encode()).hexdigest()[:8]\na = {\"to\": \"asha\", \"amount\": 500}\nprint(mark(a) == mark({\"amount\": 500, \"to\": \"asha\"}))\nprint(mark(a) == mark({\"to\": \"asha\", \"amount\": 5000}))",
+"task": "Write class `Approvals(clock, max_age)`. `mark(action)` is given.\n\n- `.ask(action, who)`: returns a new id: 1, 2, 3 …\n- `.answer(id, who, yes)`: `\"recorded\"`. An unknown id, the wrong person or a second answer: `\"refused\"`.\n- `.may_run(id, action)`: `True` only if the answer was yes, the action is exactly the same, no more than `max_age` seconds have passed since **asking**, and it has not run before. A `True` uses it up.",
+"setup": "import hashlib, json\ndef mark(action):\n    return hashlib.sha256(json.dumps(action, sort_keys=True).encode()).hexdigest()",
+"starter": "class Approvals:\n    def __init__(self, clock, max_age):\n        self.clock, self.max_age = clock, max_age\n\n    def ask(self, action, who):\n        return 1\n\n    def answer(self, id, who, yes):\n        return \"recorded\"\n\n    def may_run(self, id, action):\n        return True\n\na = Approvals(lambda: 0, 60)\nn = a.ask({\"pay\": 500}, \"asha\")\nprint(a.answer(n, \"asha\", True), a.may_run(n, {\"pay\": 500}))",
+"check": "_t = [0]\n_a = Approvals(lambda: _t[0], 60)\n_p = {\"pay\": 500, \"to\": \"ravi\"}\n_n = _a.ask(_p, \"asha\")\ncheck(_a.may_run(_n, _p) is False, \"no answer yet means no\")\ncheck(_a.answer(_n, \"omar\", True) == \"refused\" and _a.answer(99, \"asha\", True) == \"refused\", \"only the named person can answer\")\ncheck(_a.answer(_n, \"asha\", True) == \"recorded\" and _a.answer(_n, \"asha\", False) == \"refused\", \"one answer counts\")\ncheck(_a.may_run(_n, {\"pay\": 5000, \"to\": \"ravi\"}) is False, \"a changed amount is not approved\")\ncheck(_a.may_run(_n, {\"to\": \"ravi\", \"pay\": 500}) is True and _a.may_run(_n, _p) is False, \"the exact action runs once\")\n_m = _a.ask(_p, \"asha\"); _a.answer(_m, \"asha\", False)\ncheck(_m == 2 and _a.may_run(_m, _p) is False, \"a no is a no\")\n_k = _a.ask(_p, \"asha\"); _a.answer(_k, \"asha\", True); _t[0] = 61\ncheck(_a.may_run(_k, _p) is False and _a.may_run(77, _p) is False, \"too late or unknown means no\")",
+"solution": "class Approvals:\n    def __init__(self, clock, max_age):\n        self.clock, self.max_age = clock, max_age\n        self.items = {}\n\n    def ask(self, action, who):\n        id = len(self.items) + 1\n        self.items[id] = {\"mark\": mark(action), \"who\": who, \"at\": self.clock(), \"yes\": None, \"used\": False}\n        return id\n\n    def answer(self, id, who, yes):\n        r = self.items.get(id)\n        if r is None or r[\"who\"] != who or r[\"yes\"] is not None:\n            return \"refused\"\n        r[\"yes\"] = yes\n        return \"recorded\"\n\n    def may_run(self, id, action):\n        r = self.items.get(id)\n        if r is None or r[\"yes\"] is not True or r[\"used\"]:\n            return False\n        if r[\"mark\"] != mark(action) or self.clock() - r[\"at\"] > self.max_age:\n            return False\n        r[\"used\"] = True\n        return True\n\na = Approvals(lambda: 0, 60)\nn = a.ask({\"pay\": 500}, \"asha\")\nprint(a.answer(n, \"asha\", True), a.may_run(n, {\"pay\": 500}))",
+"hints": [
+"Keep one dictionary for each request: mark, who, at, yes (None at first) and used.",
+"Every doubtful case returns False or \"refused\". Only one path leads to True."
+],
+"real": "A hiring assistant may draft a rejection email. A person reads the reason and sends it. If 200 approvals arrive a day, people stop reading, so ask only for what matters.",
+"mistakes": [
+"\"Approve?\" without showing what will happen.",
+"Silence treated as yes.",
+"One approval that covers every later action."
+],
+"bugtext": "When nobody answers in time, this approves. The safe default is no. Fix it.",
+"bug": "def outcome(answer, waited, limit):\n    if answer == \"no\":\n        return \"stop\"\n    if answer == \"yes\" or waited > limit:\n        return \"run\"\n    return \"wait\"\n\nprint(outcome(None, 90, 60))",
+"bugcheck": "check(outcome(None, 90, 60) == \"stop\", \"silence is not a yes\")\ncheck(outcome(\"yes\", 10, 60) == \"run\" and outcome(\"no\", 10, 60) == \"stop\" and outcome(None, 10, 60) == \"wait\", \"other cases still work\")",
+"bugfix": "def outcome(answer, waited, limit):\n    if answer == \"yes\":\n        return \"run\"\n    if answer == \"no\" or waited > limit:\n        return \"stop\"\n    return \"wait\"\n\nprint(outcome(None, 90, 60))",
+"quiz": [
+{
+"q": "Why store a fingerprint of the action?",
+"o": [
+"To make sure that only what was approved is run",
+"To save space",
+"To hide it from the user"
+],
+"c": 0,
+"why": "Any change makes the approval void."
+},
+{
+"q": "Nobody answers. The safe default is usually",
+"o": [
+"run",
+"stop and tell someone",
+"ask every second"
+],
+"c": 1,
+"why": "Silence is not consent."
+},
+{
+"q": "300 approvals a day for tiny actions lead to",
+"o": [
+"more safety",
+"people who press yes without reading",
+"faster payments"
+],
+"c": 1,
+"why": "Attention is limited. Spend it on what matters."
+}
+],
+"explain": "Write the approval message for \"send a warning letter to an employee\". What must the approver see?",
+"rubric": "Exact text, person, reason and evidence, what cannot be undone, who else is affected, clear yes and no.",
+"challenge": "Add a rule that amounts above 50,000 need two different people.",
+"research": "People tend to trust automatic suggestions too much, which is called automation bias. How to design approvals that keep people thinking is studied in aviation, medicine and now AI.",
+"notes": [
+"Show exactly what will happen.",
+"A yes is for one action, once, for a short time.",
+"Silence means no."
+],
+"read": [
+[
+"hashlib in Python",
+"https://docs.python.org/3/library/hashlib.html"
+]
+],
+"term": 7,
+"predict_out": "True\nFalse",
+"nchecks": {
+"check": 7,
+"bugcheck": 2
+}
+},
+{
+"id": "b7",
+"kind": "boss",
+"title": "Boss battle: 400 people, two messages each",
+"mins": 90,
+"simple": "A reminder workflow ran at 9:00, crashed halfway and was started again. 400 people received the same message twice, and some got it at 11 at night. Build a sender that cannot do this.",
+"rules": "- One person gets one message for each campaign, whatever happens.\n- No consent, no message.\n- Quiet hours: nothing from 21:00 to 08:59.\n- At most `limit` messages in each run. The others wait for the next run.\n- A failed address is tried again in later runs, at most 3 times in all.",
+"task": "Write class `Sender(send, hour, limit)` with `run(campaign, people)`. `hour()` gives 0 to 23. People are `{\"email\": …, \"consent\": True or False}`.\n\nReturn `{\"sent\": n, \"waiting\": n, \"skipped\": n, \"dead\": n}`:\n\n- During quiet hours send nothing: everyone who could still be sent to is waiting.\n- `skipped`: no consent, already sent in this campaign, or a repeat in the list. Compare emails without spaces and capitals.\n- Call `send(email)`. If it raises, that attempt counts towards `limit`, and the person is waiting. After the third failure the person is `dead`, in this run and every later one.",
+"starter": "class Sender:\n    def __init__(self, send, hour, limit):\n        self.send, self.hour, self.limit = send, hour, limit\n\n    def run(self, campaign, people):\n        for p in people:\n            self.send(p[\"email\"])\n        return {\"sent\": len(people), \"waiting\": 0, \"skipped\": 0, \"dead\": 0}\n\ns = Sender(print, lambda: 10, 100)\nprint(s.run(\"meetup\", [{\"email\": \"asha@x.in\", \"consent\": True}]))",
+"check": "_out, _h = [], [10]\ndef _send(e):\n    if e == \"bad@x\":\n        raise OSError(\"no such address\")\n    _out.append(e)\n_P = lambda *e: [{\"email\": x, \"consent\": True} for x in e]\n_s = Sender(_send, lambda: _h[0], 3)\ncheck(_s.run(\"c\", _P(\"a@x\", \" A@x \", \"b@x\") + [{\"email\": \"n@x\", \"consent\": False}]) == {\"sent\": 2, \"waiting\": 0, \"skipped\": 2, \"dead\": 0}, \"repeats and people without consent are skipped\")\ncheck(_s.run(\"c\", _P(\"a@x\", \"b@x\")) == {\"sent\": 0, \"waiting\": 0, \"skipped\": 2, \"dead\": 0} and _out == [\"a@x\", \"b@x\"], \"a second run sends nothing again\")\ncheck(_s.run(\"d\", _P(\"a@x\"))[\"sent\"] == 1, \"another campaign is separate\")\n_h[0] = 21\ncheck(_s.run(\"e\", _P(\"p@x\", \"q@x\"))[\"waiting\"] == 2 and \"p@x\" not in _out, \"quiet at 21:00\")\n_h[0] = 8\ncheck(_s.run(\"e\", _P(\"p@x\"))[\"sent\"] == 0, \"quiet at 08:59\")\n_h[0] = 9\ncheck(_s.run(\"e\", _P(\"p@x\", \"q@x\", \"r@x\", \"t@x\")) == {\"sent\": 3, \"waiting\": 1, \"skipped\": 0, \"dead\": 0}, \"the limit holds and the rest wait\")\ncheck(_s.run(\"e\", _P(\"p@x\", \"q@x\", \"r@x\", \"t@x\")) == {\"sent\": 1, \"waiting\": 0, \"skipped\": 3, \"dead\": 0}, \"the next run finishes the list\")\n_r = [_s.run(\"f\", _P(\"bad@x\", \"z@x\")) for _ in range(4)]\ncheck([x[\"dead\"] for x in _r] == [0, 0, 1, 1] and [x[\"waiting\"] for x in _r] == [1, 1, 0, 0] and _out.count(\"z@x\") == 1, \"a bad address is given up after 3 tries and blocks nobody\")",
+"solution": "class Sender:\n    def __init__(self, send, hour, limit):\n        self.send, self.hour, self.limit = send, hour, limit\n        self.done = set()\n        self.failures = {}\n\n    def run(self, campaign, people):\n        r = {\"sent\": 0, \"waiting\": 0, \"skipped\": 0, \"dead\": 0}\n        quiet = self.hour() >= 21 or self.hour() < 9\n        attempts, seen = 0, set()\n        for p in people:\n            email = p[\"email\"].strip().lower()\n            key = (campaign, email)\n            if not p.get(\"consent\") or email in seen or key in self.done:\n                r[\"skipped\"] += 1\n                continue\n            seen.add(email)\n            if self.failures.get(key, 0) >= 3:\n                r[\"dead\"] += 1\n                continue\n            if quiet or attempts >= self.limit:\n                r[\"waiting\"] += 1\n                continue\n            attempts += 1\n            try:\n                self.send(email)\n                self.done.add(key)\n                r[\"sent\"] += 1\n            except Exception:\n                self.failures[key] = self.failures.get(key, 0) + 1\n                r[\"dead\" if self.failures[key] >= 3 else \"waiting\"] += 1\n        return r\n\ns = Sender(print, lambda: 10, 100)\nprint(s.run(\"meetup\", [{\"email\": \"asha@x.in\", \"consent\": True}]))",
+"hints": [
+"Use (campaign, email) as the key for everything you remember.",
+"Decide in this order: skip, dead, waiting, then try.",
+"Quiet means hour >= 21 or hour < 9."
+],
+"explain": "Viva: the program stops right after `send` worked but before the person was marked as done. What happens next time, and how would you reduce the risk?",
+"rubric": "They may get it twice; save \"sending\" before the call and check it on restart; use the provider's idempotency key; store it in a database, not in memory.",
+"term": 7,
+"nchecks": {
+"check": 8
 }
 }
 ],

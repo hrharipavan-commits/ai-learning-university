@@ -8,7 +8,7 @@ You read a short lesson, predict what code prints, write your own, repair a brok
 
 | Part | Contents |
 |---|---|
-| The course app | 48 interactive lessons and 6 boss battles, 42 coding drills, timed mock tests and 133 concept cards. Python runs in the browser. Nothing to install |
+| The course app | 52 interactive lessons and 7 boss battles, 42 coding drills, timed mock tests and 133 concept cards. Python runs in the browser. Nothing to install |
 | `labs/` | Five labs with LangChain, LangGraph, MCP, DuckDB and scikit-learn. No API key needed |
 | `downloads/` | Master blueprint, handbook, Excel progress tracker, lab pack |
 | `source/` | The lessons as plain text, the curriculum, and the program that tests them |
