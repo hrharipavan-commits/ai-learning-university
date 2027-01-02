@@ -1,0 +1,22 @@
+name: Problem in a lesson, quiz or lab
+description: Something is wrong, unclear or does not run
+labels: [bug]
+body:
+  - type: input
+    id: where
+    attributes:
+      label: Which lesson, drill or lab?
+      placeholder: "Lab 5, or the lesson title"
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Browser or Python version
+      placeholder: "Chrome on Android, or Python 3.13 on Windows"
